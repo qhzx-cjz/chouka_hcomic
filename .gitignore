@@ -1,0 +1,11 @@
+.private/
+assets/sleeves.png
+node_modules/
+*.csv
+*.tachibk
+*.zip
+.env*
+test-results/
+*.log
+*.local.*
+playwright-report/
