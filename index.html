@@ -180,6 +180,10 @@ dialog::backdrop{background:#18143585}
 .description .line{justify-content:center}
 .description h2{font-size:18px;margin:9px 0}
 .description .heart{border:1px solid var(--line);width:42px;height:42px}
+.copy-actions{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:284px;margin:0 auto 15px}
+.copy-actions .btn{white-space:nowrap}
+.copy-status{position:absolute;top:calc(100% + 8px);width:100%;font-size:13px;line-height:18px;color:var(--violet);font-weight:650}
+.copy-actions+.danger{margin-top:14px}
 .large{margin:auto;width:min(80%,260px,33vh);box-shadow:0 2px 9px #25173927;border-color:var(--trim)}
 .large img,.face img{object-fit:contain;background:#f6f2ff}
 .danger,#err{color:#be2846;font-size:14px}
@@ -247,6 +251,8 @@ form input[type=text]{display:block;border-radius:10px;border:1px solid #d2cfe2;
  #pack:not(.overview) .imprint,.large .imprint{font-size:16px}
 }
 @media(max-height:710px){
+ .detail .large{width:min(80%,26dvh)}
+ #modal .description .line{margin:12px 0}
  :root{--foot:calc(59px + env(safe-area-inset-bottom))}
  .at-home .top{padding:12px 16px 4px}
  .brand{height:42px}
@@ -523,6 +529,7 @@ const icons = {
   shuffle:'<path d="M20 10a8 8 0 0 0-14-4L3 10m0-5v5h5m-4 4a8 8 0 0 0 14 4l3-4m0 5v-5h-5"/>',
   next:'<path d="m4 5 10 7-10 7zM18 5v14"/>',
   edit:'<path d="m16 4 4 4M3 21l5-1L21 7a2 2 0 0 0-4-4L4 16z"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
   upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>',
   search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   star:'<path fill="currentColor" stroke="none" d="M11 1C10 8 8 10 1 11c7 1 9 4 10 12 1-8 3-11 11-12C14 10 12 8 11 1ZM20 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
@@ -1164,8 +1171,40 @@ function detail(b){
     <h2 id="dialogTitle">${esc(b.title)}</h2><p>${esc(b.author||'佚名')}</p>
     ${b.adapted?'<small class="hint">公开版简写 · 关联本机 CSV 可查看原名</small>':''}
     <div class="line">${likeButton(b)}<button class="btn" data-edit="${b.id}">${icon('edit',17)}${b.cover?'编辑信息':'添加原封面'}</button></div>
+    <div class="copy-actions">
+      <button class="btn" data-copy="title">${icon('copy',16)}复制漫画名</button>
+      <button class="btn" data-copy="author" ${b.author?.trim()?'':'disabled'}>${icon('copy',16)}复制作者</button>
+      <span class="copy-status" role="status"></span>
+    </div>
     ${b.local?`<button class="danger" data-delete="${b.id}">${original.some(o=>o.id===b.id)?'还原内置版本':'移除这本漫画'}</button>`:''}
   </div>`,'detail');
+  const feedback=$('.copy-status',modal);
+  let reset,request=0;
+  $('.copy-actions',modal).onclick=async e=>{
+    const button=e.target.closest('[data-copy]');
+    if(!button||button.disabled)return;
+    const current=++request;
+    const title=button.dataset.copy==='title';
+    const target=$(title?'#dialogTitle':'.description p',modal);
+    clearTimeout(reset);
+    feedback.textContent='';
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(target.textContent);
+      else{
+        window.getSelection().selectAllChildren(target);
+        if(!document.execCommand('copy'))throw Error('Copy unavailable');
+        window.getSelection().removeAllRanges();
+      }
+      if(current!==request)return;
+      feedback.textContent=title?'漫画名已复制':'作者已复制';
+      reset=setTimeout(()=>{feedback.textContent=''},1800);
+    }catch{
+      if(current!==request||!target.isConnected||!modal.open)return;
+      window.getSelection().selectAllChildren(target);
+      feedback.textContent='复制失败，请手动复制已选文字';
+    }
+    if(feedback.isConnected&&modal.open)feedback.scrollIntoView({block:'nearest'});
+  };
   paint(modal);
 }
 function odds(){
