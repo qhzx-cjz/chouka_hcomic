@@ -181,6 +181,8 @@ dialog::backdrop{background:#18143585}
 .description h2{font-size:18px;margin:9px 0}
 .description .heart{border:1px solid var(--line);width:42px;height:42px}
 .copy-actions{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:284px;margin:0 auto 15px}
+.copy-actions:has(.heart){grid-template-columns:42px repeat(2,minmax(0,1fr));max-width:336px;margin-top:17px}
+#modal .copy-actions:has(.heart) .btn{padding-inline:5px;gap:5px}
 .copy-actions .btn{white-space:nowrap}
 .copy-status{position:absolute;top:calc(100% + 8px);width:100%;font-size:13px;line-height:18px;color:var(--violet);font-weight:650}
 .copy-actions+.danger{margin-top:14px}
@@ -242,6 +244,7 @@ form input[type=text]{display:block;border-radius:10px;border:1px solid #d2cfe2;
  .item>b,.caption{font-size:14px}
 }
 @media(max-width:360px){
+ .copy-actions:has(.heart) .btn svg{display:none}
  .tool{width:38px;height:38px}
  .draw-buttons{gap:10px}
  .draw-buttons .btn{font-size:16px;padding:8px}
@@ -1170,8 +1173,9 @@ function detail(b){
     <small>${kind(b)}　/　${owned(b)?'已收集 × '+owned(b):'未收集'}</small>
     <h2 id="dialogTitle">${esc(b.title)}</h2><p>${esc(b.author||'佚名')}</p>
     ${b.adapted?'<small class="hint">公开版简写 · 关联本机 CSV 可查看原名</small>':''}
-    <div class="line">${likeButton(b)}<button class="btn" data-edit="${b.id}">${icon('edit',17)}${b.cover?'编辑信息':'添加原封面'}</button></div>
+    ${b.cover?`<div class="line">${likeButton(b)}<button class="btn" data-edit="${b.id}">${icon('edit',17)}编辑信息</button></div>`:''}
     <div class="copy-actions">
+      ${b.cover?'':likeButton(b)}
       <button class="btn" data-copy="title">${icon('copy',16)}复制漫画名</button>
       <button class="btn" data-copy="author" ${b.author?.trim()?'':'disabled'}>${icon('copy',16)}复制作者</button>
       <span class="copy-status" role="status"></span>
@@ -1278,7 +1282,7 @@ function manage(connect=false){
     <div id="err" role="alert"></div></div>
     <div class="setting"><div><b>快速开包</b><small>跳过拆包动画，直接翻开所有卡牌</small></div><input type="checkbox" aria-label="快速开包" id="quick" ${state.quick?'checked':''}></div>
     <div class="setting"><div><b>只抽原封面</b><small>开启后仅抽取带漫画原图的书目</small></div><input type="checkbox" aria-label="只抽原封面" id="only" ${state.artOnly?'checked':''}></div>
-    <h3>本机录入 · ${extras.length} 部</h3><p>默认从全部书目抽取。可从图鉴打开任意作品，添加自己的封面。导出只保存本机录入的漫画及封面。</p>
+    <h3>本机录入 · ${extras.length} 部</h3><p>默认从全部书目抽取。导出只保存本机录入的漫画及封面。</p>
     <div class="line"><button class="btn" data-act="export" ${extras.length?'':'disabled'}>导出本机录入</button>${Object.keys(names).length?'<button class="btn" data-act="clearNames">取消书名关联</button>':''}</div>
     <small>打码封面只提供处理后的图片。缺图的书目使用像素风景插画。部分公开书名使用简写，关联本机 CSV 可显示对应的完整名称。</small>
     ${memoryOnly?`<p>${storageWarning}</p>`:''}`);
