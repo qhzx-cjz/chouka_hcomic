@@ -214,6 +214,52 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 #entry #err:empty{display:none}
 #entry #err{overflow-wrap:anywhere}
 #entry button[type=submit]{min-height:46px;font-size:16px;margin:3px 0}
+.entry-cover{display:flex;align-items:center;gap:8px;min-width:0}
+.entry-cover #pick{flex:1}
+#edit-mask,#mask-compare{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:750;color:var(--violet);background:#f2efff;font-size:13px;min-height:40px;border-radius:12px;padding:6px 11px;white-space:nowrap}
+#mask-editor{width:min(94%,422px);max-width:none;max-height:96vh;max-height:96dvh;overflow:auto;padding:20px 22px 24px;border-radius:24px;background:#fffeff;box-shadow:0 16px 60px #17132e40}
+#mask-editor::backdrop{background:#1814359e;backdrop-filter:blur(3px)}
+#mask-compare{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#mask-compare:active{color:#fff;background:var(--violet)}
+#mask-help{font-size:13px;color:var(--muted);margin:5px 0 13px}
+.mask-board{display:grid;place-items:center;border:1px solid var(--line);border-radius:15px;padding:12px;background:radial-gradient(#dcd7ed .9px,transparent 1px) center/12px 12px,#f6f4fb}
+#mask-stage{position:relative;display:block;aspect-ratio:8/11;width:min(100%,296px,37vh);width:min(100%,296px,37dvh);overflow:hidden;touch-action:none;cursor:crosshair;border-radius:6px;box-shadow:0 1px 7px #211a4b36;isolation:isolate;user-select:none;-webkit-touch-callout:none}
+#mask-stage.selected{cursor:grab}
+#mask-stage.selected:active{cursor:grabbing}
+#mask-stage canvas{pointer-events:none}
+#mask-stage.comparing .mask-ring{visibility:hidden}
+.mask-ring,.mask-handle{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.mask-ring{aspect-ratio:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--violet),0 0 9px 3px #20143e55;pointer-events:none}
+.mask-handle{display:grid;place-items:center;width:24px;height:24px;border:2px solid white;background:var(--violet);color:#fff;box-shadow:0 1px 4px #22134770;cursor:nwse-resize;pointer-events:auto}
+.mask-handle.reverse{cursor:nesw-resize}
+.mask-handle.reverse svg{transform:scaleX(-1)}
+.mask-handle:before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.mask-tools,.mask-actions{display:grid;grid-template-columns:1fr 1fr}
+.mask-tools{margin-top:14px;background:#f2effb;padding:4px;border-radius:13px;gap:4px}
+.mask-tools button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;color:var(--muted);font-size:14px;font-weight:700;border-radius:10px}
+.mask-tools [aria-pressed=true]{color:var(--violet);background:#fff;box-shadow:0 1px 5px #33275c29}
+.mask-size{display:flex;align-items:center;gap:12px;margin:9px 1px 14px;font-size:14px;font-weight:650}
+.mask-size input{flex:1;min-width:0;margin:0;accent-color:var(--violet);height:36px;cursor:pointer;touch-action:pan-y}
+.mask-size output{color:var(--violet);text-align:right;min-width:3em;font-variant-numeric:tabular-nums}
+.mask-actions{grid-template-columns:1fr 1.6fr;gap:12px}
+.mask-actions .btn{padding-inline:8px;min-height:45px}
+@media(max-width:360px),(max-height:710px){
+ #mask-editor{padding:12px 14px 17px;border-radius:19px}
+ #mask-editor h2{font-size:19px}
+ #mask-help{font-size:12px;margin:2px 0 8px}
+ .mask-board{padding:7px}
+ .mask-tools{margin-top:9px}
+ .mask-size{margin:4px 1px 8px}
+ #mask-stage{width:min(100%,35dvh)}
+ #edit-mask{padding:6px 9px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #mask-editor{width:min(96%,680px)}
+ #mask-editor[open]{display:grid;grid-template-columns:40% 1fr;column-gap:16px;align-items:center}
+ .mask-board{grid-area:1/1/6/2}
+ #mask-stage{width:min(100%,58dvh)}
+ .mask-tools{margin-top:0}
+}
 .submission-score,.submission-confirm{font-size:13px;font-weight:700;color:#593ec6;border-radius:10px;background:#f2efff}
 .submission-score{display:inline-block;padding:5px 10px}
 .submission-confirm{padding:9px 12px;margin:0 0 10px}
@@ -560,6 +606,9 @@ function shuffled(items) {
 }
 
 const icons = {
+  ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  resize:'<path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/>',
   cards:'<path d="M8 5 4 6a2 2 0 0 0-1.5 2.5L5.7 20a2 2 0 0 0 2.4 1.5l4-1"/><rect x="9" y="3" width="12" height="16" rx="2" transform="rotate(8 15 11)"/><path d="m15 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" stroke-width=".8"/>',
   one:'<rect x="5" y="3" width="14" height="18" rx="2" transform="rotate(10 12 12)"/><path d="m12 8 1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor" stroke-width=".6"/>',
   book:'<path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16"/>',
@@ -832,7 +881,7 @@ function paintScene(canvas, id) {
 const MAX_COVER = 5 * 1024 * 1024;
 const MAX_PACK = 80 * 1024 * 1024;
 const ID = /^(?:[a-f0-9]{16}(?:-\d+)?|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
-const FIELDS = new Set(['id', 'title', 'author', 'cover']);
+const FIELDS = new Set(['id', 'title', 'author', 'cover', 'circle']);
 const verified = new WeakMap();
 
 function openDatabase() {
@@ -933,6 +982,11 @@ async function checkCover(url) {
   await decodeCover(url);
 }
 
+function validCircle(c) {
+  return Array.isArray(c) && c.length === 3 && c.every(Number.isInteger) &&
+    c[0] >= 0 && c[0] < 240 && c[1] >= 0 && c[1] < 330 && c[2] >= 8 && c[2] <= 96;
+}
+
 function bookFields(book) {
   if (!book || typeof book !== 'object' || Array.isArray(book) ||
       Object.keys(book).some(key => !FIELDS.has(key)) ||
@@ -945,7 +999,12 @@ function bookFields(book) {
   if (typeof title !== 'string' || !title.trim()) throw new Error('请填写书名');
   if (typeof author !== 'string') throw new Error('作者应为文本');
   if (typeof cover !== 'string' || !cover) throw new Error('请添加封面');
-  return { id, title: title.trim(), author: author.trim(), cover };
+  const row = { id, title: title.trim(), author: author.trim(), cover };
+  if (Object.hasOwn(book, 'circle')) {
+    if (book.circle !== null && !validCircle(book.circle)) throw new Error('封面选区无效');
+    row.circle = book.circle;
+  }
+  return row;
 }
 
 async function checkBooks(books) {
@@ -1010,6 +1069,186 @@ function exportPack(books) {
   }
 }
 
+// Use the card's own coordinate system, including for high-DPI previews.
+// Only the flattened canvas is ever encoded, never the comparison layer.
+const MASK_W=240, MASK_H=330;
+async function prepareCover(file){
+  const image=new Image();
+  image.src=await asCover(file);
+  await image.decode();
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(w>8192||h>8192||w*h>8000000)throw Error('请选择不超过 800 万像素、单边不超过 8192 像素的图片');
+  const original=document.createElement('canvas');
+  original.width=MASK_W;original.height=MASK_H;
+  const ctx=original.getContext('2d',{alpha:false});
+  ctx.fillStyle='#e8e5f1';ctx.fillRect(0,0,MASK_W,MASK_H);
+  const scale=Math.min(MASK_W/w,MASK_H/h);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,(MASK_W-w*scale)/2,(MASK_H-h*scale)/2,w*scale,h*scale);
+  const pixels=ctx.getImageData(0,0,MASK_W,MASK_H);
+  return {original,pixels,mosaic:coverMosaic(pixels.data)};
+}
+
+// Match the upload service's six columns, ten rows and four channel levels.
+function coverMosaic(source){
+  const dest=new Uint8ClampedArray(source.length);
+  for(let top=0;top<MASK_H;top+=33)for(let left=0;left<MASK_W;left+=40){
+    const rgb=[0,0,0];
+    for(let y=top;y<top+33;y++)for(let x=left;x<left+40;x++){
+      const p=(y*MASK_W+x)*4;
+      for(let k=0;k<3;k++)rgb[k]+=source[p+k];
+    }
+    const color=rgb.map(sum=>32+64*Math.floor(sum/(33*40*64)));
+    for(let y=top;y<top+33;y++)for(let x=left;x<left+40;x++){
+      const p=(y*MASK_W+x)*4;
+      dest[p]=color[0];dest[p+1]=color[1];dest[p+2]=color[2];dest[p+3]=255;
+    }
+  }
+  return dest;
+}
+
+function editMask(draft,previous){
+  const {original,pixels,mosaic}=draft;
+  let [cx,cy,r]=previous||[120,105,46],enabled=!!previous;
+  const dialog=document.createElement('dialog');
+  dialog.id='mask-editor';
+  dialog.setAttribute('aria-labelledby','mask-title');
+  dialog.innerHTML=`
+    <header class="bar">
+      <h2 id="mask-title">编辑封面</h2>
+      <button id="mask-compare" type="button">${icon('eye',17)}按住看原图</button>
+    </header>
+    <p id="mask-help">点按或拖动选择位置，圆圈外自动打码。</p>
+    <div class="mask-board">
+      <button id="mask-stage" type="button" aria-label="选择清晰区域，方向键移动，加减键缩放" aria-describedby="mask-help" autofocus>
+        <canvas width="240" height="330"></canvas>
+        <span class="mask-ring" hidden><span class="mask-handle">${icon('resize',15)}</span></span>
+      </button>
+    </div>
+    <div class="mask-tools" role="group" aria-label="打码方式">
+      <button type="button" id="mask-all">${icon('grid',17)}整图打码</button>
+      <button type="button" id="mask-circle">${icon('ring',18)}保留圆内</button>
+    </div>
+    <div class="mask-size">
+      <label for="mask-size">圆圈大小</label>
+      <input id="mask-size" type="range" min="8" max="96" step="1" value="${r}">
+      <output for="mask-size"></output>
+    </div>
+    <div class="mask-actions">
+      <button type="button" class="btn" id="mask-cancel">取消</button>
+      <button type="button" class="btn primary" id="mask-apply">${icon('check',19)}使用封面</button>
+    </div>`;
+  const get=s=>dialog.querySelector(s);
+  const stage=get('#mask-stage'),ring=get('.mask-ring'),handle=get('.mask-handle');
+  const size=get('#mask-size'),all=get('#mask-all'),circle=get('#mask-circle');
+  const canvas=get('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+  const frame=ctx.createImageData(MASK_W,MASK_H);
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.round(value)));
+  function paint(){
+    cx=clamp(cx,0,MASK_W-1);cy=clamp(cy,0,MASK_H-1);r=clamp(r,8,96);
+    frame.data.set(mosaic);
+    if(enabled){
+      // Pixel-center test avoids leaking antialiased edges outside the circle.
+      for(let y=Math.max(0,cy-r);y<Math.min(MASK_H,cy+r);y++){
+        for(let x=Math.max(0,cx-r);x<Math.min(MASK_W,cx+r);x++){
+          if((2*x+1-2*cx)**2+(2*y+1-2*cy)**2>4*r*r)continue;
+          const p=4*(y*MASK_W+x);
+          frame.data[p]=pixels.data[p];
+          frame.data[p+1]=pixels.data[p+1];
+          frame.data[p+2]=pixels.data[p+2];
+        }
+      }
+      ring.style.left=cx/MASK_W*100+'%';ring.style.top=cy/MASK_H*100+'%';
+      ring.style.width=2*r/MASK_W*100+'%';
+      const left=cx+r*.71>MASK_W-16,up=cy+r*.71>MASK_H-16;
+      // On tiny selections leave the center free to grab. The slider still works.
+      handle.hidden=r<26;
+      handle.style.left=left?'14.645%':'85.355%';
+      handle.style.top=up?'14.645%':'85.355%';
+      handle.classList.toggle('reverse',left!==up);
+    }
+    ctx.putImageData(frame,0,0);
+    ring.hidden=!enabled;
+    stage.classList.toggle('selected',enabled);
+    circle.setAttribute('aria-pressed',String(enabled));
+    all.setAttribute('aria-pressed',String(!enabled));
+    size.value=r;
+    const diameter=Math.round(200*r/MASK_W)+'%';
+    size.setAttribute('aria-valuetext','直径占封面宽度 '+diameter);
+    get('output').value=diameter;
+  }
+  all.onclick=()=>{enabled=false;paint()};
+  circle.onclick=()=>{enabled=true;paint()};
+  size.oninput=()=>{r=+size.value;enabled=true;paint()};
+  let drag;
+  function point(e){
+    const box=stage.getBoundingClientRect();
+    return [(e.clientX-box.left)*MASK_W/box.width,(e.clientY-box.top)*MASK_H/box.height];
+  }
+  stage.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||drag)return;
+    stage.setPointerCapture(e.pointerId);
+    const [x,y]=point(e),distance=Math.hypot(x-cx,y-cy);
+    const resize=enabled&&handle.contains(e.target);
+    if(!enabled||(!resize&&distance>r)){cx=x;cy=y}
+    drag={id:e.pointerId,resize,dx:x-cx,dy:y-cy,dr:r-distance};
+    enabled=true;paint();
+  };
+  stage.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const [x,y]=point(e);
+    if(drag.resize)r=Math.hypot(x-cx,y-cy)+drag.dr;
+    else {cx=x-drag.dx;cy=y-drag.dy}
+    paint();
+  };
+  stage.onlostpointercapture=stage.onpointercancel=()=>{drag=null};
+  stage.onclick=e=>{if(e.detail===0){enabled=true;paint()}};
+  stage.onkeydown=e=>{
+    const step=e.shiftKey?10:1;
+    switch(e.key){
+      case 'ArrowLeft':cx-=step;break;
+      case 'ArrowRight':cx+=step;break;
+      case 'ArrowUp':cy-=step;break;
+      case 'ArrowDown':cy+=step;break;
+      case '+':case '=':r+=step;break;
+      case '-':r-=step;break;
+      default:return;
+    }
+    e.preventDefault();enabled=true;paint();
+  };
+
+  // Holding the button only displays a separate local layer.
+  const compare=get('#mask-compare');
+  const hide=()=>{original.remove();stage.classList.remove('comparing')};
+  const showSource=()=>{stage.append(original);stage.classList.add('comparing')};
+  compare.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    compare.setPointerCapture(e.pointerId);showSource();
+  };
+  compare.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();showSource()}};
+  compare.onkeyup=compare.onblur=compare.onpointerup=compare.onlostpointercapture=compare.onpointercancel=hide;
+  document.body.append(dialog);
+  paint();
+  dialog.showModal();
+  window.addEventListener('blur',hide);
+  document.addEventListener('visibilitychange',hide);
+  return new Promise(resolve=>{
+    let result=null;
+    get('#mask-apply').onclick=()=>{
+      result={cover:canvas.toDataURL('image/png'),circle:enabled?[cx,cy,r]:null};
+      dialog.close();
+    };
+    get('#mask-cancel').onclick=()=>dialog.close();
+    dialog.onclose=()=>{
+      hide();
+      window.removeEventListener('blur',hide);
+      document.removeEventListener('visibilitychange',hide);
+      dialog.remove();
+      resolve(result);
+    };
+  });
+}
+
 // Pages serves the public catalogue. The upload service is contacted only by submit().
 const UPLOAD_API='https://desktop-kvjoj3h.tail7b991e.ts.net:8443';
 const canPublish = /^https?:$/.test(location.protocol);
@@ -1019,6 +1258,10 @@ function publicItem(raw) {
   const validText=(s,n)=>typeof s==='string' && s.trim() && s.length<=n &&
     !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s);
   const invalid=()=>{throw Error('投稿数据格式无效')};
+  if(raw && Object.hasOwn(raw,'circle')){
+    if(!validCircle(raw.circle))invalid();
+    allowed.push('circle');
+  }
   if(!raw || typeof raw!=='object' || Array.isArray(raw) ||
       Object.keys(raw).length!==allowed.length || !allowed.every(k=>Object.hasOwn(raw,k)))invalid();
   const {id,title,author,rating,masked,created}=raw;
@@ -1034,7 +1277,8 @@ function publicItem(raw) {
   try{bytes=atob(encoded)}catch{invalid()}
   if(bytes.length<20 || bytes.slice(0,4)!=='RIFF' || bytes.slice(8,12)!=='WEBP' ||
       !['VP8 ','VP8L','VP8X'].includes(bytes.slice(12,16)) || btoa(bytes)!==encoded)invalid();
-  return {id,title:title.trim(),author:author.trim(),rating,masked,created};
+  return {id,title:title.trim(),author:author.trim(),rating,masked,created,
+    ...(raw.circle?{circle:raw.circle}:{})};
 }
 
 function publicSnapshot(data){
@@ -1185,7 +1429,11 @@ function reloadBooks(){
     const linked=names[b.id];
     const title=linked||local?.title||b.title;
     const author=authors[b.id]??local?.author??b.author??'';
-    return {...b,...local,local:!!local,title,author,adapted:b.adapted&&!local&&!linked,
+    const art=local||b;
+    const [x,y]=art.circle||[];
+    const placement=Object.hasOwn(art,'circle')?
+      {partial:!!art.circle,clear:x<96&&y<120?'left':x>138&&y<99?'right':null}:{};
+    return {...b,...local,...placement,local:!!local,title,author,adapted:b.adapted&&!local&&!linked,
       rank:b.rank||rankFor(b.id),number:i+1,search:norm(title+' '+author+' '+num(i+1))};
   });
   byId=new Map(books.map(b=>[b.id,b]));
@@ -1217,13 +1465,13 @@ function shortName(b){
 }
 const closeButton='<button class="tool close" data-act="close" aria-label="关闭">'+icon('close',21)+'</button>';
 const badge=b=>`<span class="badge ${b.rank}">${b.rank}</span>`;
-function artType(b){return b.cover?'real':b.masked?'masked':'missing'}
-function kind(b){return b.community?'公开投稿 · 打码封面':b.local?'本机封面':b.cover?'原封面':b.masked?'打码封面':'像素插画'}
+function artType(b){return Object.hasOwn(b,'circle')?'masked':b.cover?'real':b.masked?'masked':'missing'}
+function kind(b){return b.community?'公开投稿 · 打码封面':b.local?(artType(b)==='masked'?'本机 · 打码封面':'本机封面'):b.cover?'原封面':b.masked?'打码封面':'像素插画'}
 function cover(b,eager=false,defer=false){
   if(b.cover||b.masked){
     const img=defer&&observer?`<img data-img="${b.id}" decoding="async" alt="" draggable="false">`:
       `<img loading="${eager?'eager':'lazy'}" decoding="async" src="${esc(coverURL(b))}" alt="" draggable="false">`;
-    if(b.cover)return img;
+    if(artType(b)==='real')return img;
     if(b.partial)return `<span class="land masked portrait${b.clear?' clear-'+b.clear:''}">${img}</span>`;
     return `<span class="land masked">${img}<span class="imprint"><span>${esc(shortName(b))}</span></span></span>`;
   }
@@ -1263,7 +1511,7 @@ function card(b,i){
   <span class="picture">${cover(b,false,i>=6&&status!=='real')}${badge(b)}${owned(b)?`<span class="quantity">${icon('check',13)} × ${owned(b)}</span>`:''}</span>
   <b>${esc(b.title)}</b><small>${esc(b.author||'佚名')}</small></button>${likeButton(b)}</article>`;
 }
-function activePool(){return state.artOnly?books.filter(b=>b.cover):books}
+function activePool(){return state.artOnly?books.filter(b=>artType(b)==='real'):books}
 function updateProgress(){
   const pool=activePool();
   $('.progress').innerHTML=`${icon('book',16)} 已收集 <b>${pool.filter(owned).length}<span> / ${pool.length}</span></b><i></i>累计抽取 <b>${state.total}</b>`;
@@ -1317,7 +1565,7 @@ function filterBooks(){
   const arr=books.filter(b=>(page!=='likes'||liked(b))&&(tier==='all'||b.rank===tier)&&b.search.includes(q)&&
     (status==='all'||(status==='got'&&owned(b))||(status==='none'&&!owned(b))||
       (status==='community'&&b.community)||(status==='local'&&b.local)||status===artType(b)));
-  const order=b=>b.cover?3:b.partial?2:b.masked?1:0;
+  const order=b=>artType(b)==='real'?3:b.partial?2:artType(b)==='masked'?1:0;
   if(status==='local'||status==='community')arr.reverse();else arr.sort((a,b)=>order(b)-order(a));
   if(offset>=arr.length)offset=Math.max(0,Math.floor((arr.length-1)/perPage)*perPage);
   $('#grid').innerHTML=arr.length?arr.slice(offset,offset+perPage).map(card).join(''):
@@ -1409,10 +1657,13 @@ function editor(b){
         <button type="button" data-mode="local">仅本机</button>
       </div>`:''}
       <small class="entry-note"></small>
-      <label class="file" id="pick"><input type="file" id="upload" accept="image/jpeg,image/png,image/webp" ${b?.cover?'':'required'}>
-        <span id="preview">${b?.cover?cover(b):icon('upload',25)}</span>
-        <span class="file-label"><b>选择封面 *</b><small>JPG、PNG 或 WebP，最大 5 MB</small></span>
-      </label>
+      <div class="entry-cover">
+        <label class="file" id="pick"><input type="file" id="upload" accept="image/jpeg,image/png,image/webp" aria-label="选择封面">
+          <span id="preview">${b?.cover?`<img alt="" src="${esc(coverURL(b))}">`:icon('upload',25)}</span>
+          <span class="file-label"><b>${b?.cover?'更换封面':'选择封面 *'}</b><small>JPG、PNG 或 WebP，最大 5 MB</small></span>
+        </label>
+        <button type="button" id="edit-mask" hidden>${icon('edit',16)}编辑打码</button>
+      </div>
       <label>漫画名称 *<input name="title" type="text" required placeholder="输入漫画名称" value="${esc(b?.title)}"></label>
       <div class="entry-credits">
         <label>作者<span class="public-only"> *</span><input name="author" type="text" value="${esc(b?.author)}"></label>
@@ -1440,42 +1691,62 @@ function editor(b){
     authorInput.maxLength=publish?100:200;
     authorInput.placeholder=publish?'输入作者名':'选填';
     $('.entry-note',form).textContent=publish?
-      '名称、作者和评分将公开。封面会上传到投稿服务，整图打码后公开展示。':
-      '仅保存在当前浏览器，可在设置中导出备份。';
+      '名称、作者、评分和打码封面将公开。仅上传处理后的图片，请确认圈内内容适合公开。':
+      '仅保存在当前浏览器。新选的封面只保存打码后的图片。';
     button.textContent=action();
   }
   for(const tab of $$('[data-mode]',form))tab.onclick=()=>setMode(tab.dataset.mode==='public');
   setMode(allowPublic);
-  const preview=$('#preview',form),fileLabel=$('.file-label b',form);
-  file.onchange=()=>{
+  const preview=$('#preview',form),reopen=$('#edit-mask',form);
+  let draft=null,edited=null,editing=false;
+  async function adjust(chosen){
+    if(busy||editing)return;
+    editing=file.disabled=button.disabled=reopen.disabled=true;
     error.textContent='';
-    const chosen=file.files[0];
-    if(chosen&&(!chosen.size||chosen.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(chosen.type))){
-      file.value='';
-      error.textContent='请选择不超过 5 MB 的 JPG、PNG 或 WebP 封面';
+    try{
+      const candidate=chosen?await prepareCover(chosen):draft;
+      if(!form.isConnected||!modal.open)return;
+      const next=await editMask(candidate,chosen?null:edited.circle);
+      if(!next||!form.isConnected||!modal.open)return;
+      draft=candidate;edited=next;
+      const thumbnail=new Image();
+      thumbnail.src=next.cover;thumbnail.alt='打码封面预览';
+      preview.replaceChildren(thumbnail);
+      $('.file-label b',form).textContent='更换封面';
+      $('.file-label small',form).textContent=next.circle?'保留圆内':'整图打码';
+      reopen.hidden=false;
+    }catch(err){
+      error.textContent=err.message||'无法编辑这张图片，请重新选择';
+      error.scrollIntoView({block:'nearest'});
+    }finally{
+      editing=file.disabled=button.disabled=reopen.disabled=false;
+      if(form.isConnected&&modal.open)(edited?reopen:file).focus({preventScroll:true});
     }
-    const image=file.files[0];
-    fileLabel.textContent=image?'已选封面 · '+Math.ceil(image.size/1024)+' KB':'选择封面 *';
-    preview.innerHTML=image?icon('check',25):b?.cover?cover(b):icon('upload',25);
+  }
+  reopen.onclick=()=>adjust();
+  file.onchange=()=>{
+    const chosen=file.files[0];
+    file.value='';
+    if(chosen)adjust(chosen);
   };
-  modal.addEventListener('close',()=>{invite.value='';file.value=''}, {once:true});
+  modal.addEventListener('close',()=>{invite.value='';file.value='';draft=edited=null}, {once:true});
   form.onsubmit=async e=>{
     e.preventDefault();
-    if(busy)return;
+    if(busy||editing)return;
     busy=fields.disabled=button.disabled=true;
     button.textContent=publish?'正在提交…':'正在保存…';
     error.textContent='';
     try{
       const title=titleInput.value.trim(),author=authorInput.value.trim();
-      if(!title||(!file.files.length&&!b?.cover))throw Error('请填写名称并选择封面');
+      if(!title||(!edited&&!b?.cover))throw Error('请填写名称并选择封面');
       if(publish&&!author)throw Error('公开投稿需要填写作者');
       if(title.length>titleInput.maxLength||author.length>authorInput.maxLength)
         throw Error('名称最多 '+titleInput.maxLength+' 字，作者最多 '+authorInput.maxLength+' 字');
       if(books.some(x=>x.id!==b?.id&&x.title===title&&x.author===author))throw Error('这部漫画已经在卡池中');
-      let picture=file.files.length?await asCover(file.files[0]):b.cover;
+      let picture=edited?.cover??b?.cover;
       if(!form.isConnected||!modal.open)return;
       if(publish){
-        const result=await community.submit({title,author,rating:rating.value?Number(rating.value):null,cover:picture},invite.value.trim());
+        const result=await community.submit({title,author,rating:rating.value?Number(rating.value):null,cover:edited.cover,circle:edited.circle},invite.value.trim());
         invite.value='';
         if(!form.isConnected||!modal.open)return notice('投稿成功，请在图鉴中查看');
         modal.close();
@@ -1491,6 +1762,7 @@ function editor(b){
         picture=await asCover(await r.blob());
       }
       const row={id:b?.id||crypto.randomUUID(),title,author,cover:picture};
+      if(edited||Object.hasOwn(b||{},'circle'))row.circle=edited?edited.circle:b.circle;
       await saveBooks([row]);
       if(b&&names[b.id]) {
         names[b.id]=title;authors[b.id]=author;
@@ -1511,7 +1783,7 @@ function editor(b){
 }
 function manage(connect=false){
   show(`<h2 id="dialogTitle">${connect?'载入完整书库':'数据与设置'}</h2>
-    <div class="library-summary"><b>${books.length} 本漫画　·　${books.filter(b=>b.cover).length} 张原封面${books.some(b=>b.masked)?'　·　'+books.filter(b=>artType(b)==='masked').length+' 张打码封面':''}</b>
+    <div class="library-summary"><b>${books.length} 本漫画　·　${books.filter(b=>artType(b)==='real').length} 张原封面${books.some(b=>artType(b)==='masked')?'　·　'+books.filter(b=>artType(b)==='masked').length+' 张打码封面':''}</b>
     <p>选择「hcomic-本机书库.json」一次载入书名和封面，或只关联 Mihon CSV 中的原始书名。文件只在当前浏览器中读取。</p>
     <div class="line"><button class="btn primary" data-act="import">导入书库</button><button class="btn" data-act="csv">关联 CSV</button></div>
     <input type="file" id="importer" accept=".json" hidden><input hidden type="file" id="csv" accept=".csv">
