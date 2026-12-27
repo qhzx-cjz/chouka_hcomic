@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf8f1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://desktop-kvjoj3h.tail7b991e.ts.net:8443; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <title>hcomic</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3H3V1H6V3H10V1H13V3H15V8H13V10H11V12H9V14H7V12H5V10H3V8H1Z' fill='%23fa477c'/%3E%3C/svg%3E">
 <style>:root{
@@ -195,7 +195,35 @@ dialog::backdrop{background:#18143585}
 #preview img{max-height:160px;max-width:150px;border-radius:6px}
 form{display:grid;gap:12px}
 form label{font-size:14px;font-weight:700}
-form input[type=text]{display:block;border-radius:10px;border:1px solid #d2cfe2;width:100%;min-width:0;padding:10px;margin-top:5px;font-size:16px;font-weight:400}
+form input[type=text],#entry input[type=password],#entry select{display:block;border-radius:10px;border:1px solid #d2cfe2;width:100%;min-width:0;padding:10px;margin-top:5px;font-size:16px;font-weight:400;background:#fff}
+#entry,#entry fieldset{min-width:0;grid-template-columns:minmax(0,1fr)}
+#entry fieldset{display:grid;margin:0;padding:0;border:0;gap:13px}
+#entry label{min-width:0}
+#entry .entry-mode{background:#f1edfc;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px}
+#entry .entry-mode button{font-size:14px;font-weight:700;min-height:39px;border-radius:11px;color:var(--muted)}
+#entry .entry-mode [aria-pressed=true]{color:#fff;background:var(--violet);box-shadow:0 2px 4px #35236326}
+#entry .entry-note{display:block;margin-top:-2px;line-height:1.55}
+#entry .file{flex-direction:row;justify-content:flex-start;gap:12px;padding:14px}
+#entry #preview{color:var(--violet);width:44px;min-height:44px;border-radius:11px;background:#ebe6ff;flex:none}
+#entry #preview img{width:44px;max-height:56px;object-fit:contain}
+#entry .file-label{display:block;min-width:0;line-height:1.4}
+#entry .file-label small{display:block;font-size:12px;font-weight:500;margin-top:3px}
+#entry .entry-credits{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+#entry input:not([type=file]),#entry select{height:44px}
+#entry select{width:100px;padding:7px}
+#entry #err:empty{display:none}
+#entry #err{overflow-wrap:anywhere}
+#entry button[type=submit]{min-height:46px;font-size:16px;margin:3px 0}
+.submission-score,.submission-confirm{font-size:13px;font-weight:700;color:#593ec6;border-radius:10px;background:#f2efff}
+.submission-score{display:inline-block;padding:5px 10px}
+.submission-confirm{padding:9px 12px;margin:0 0 10px}
+@media(max-width:360px),(max-height:710px){
+ #modal.entry-dialog{padding:18px;max-height:94vh;max-height:94dvh}
+ #modal.entry-dialog>h2{font-size:20px;margin-bottom:12px}
+ #entry,#entry fieldset{gap:10px}
+ #entry .file{padding:10px;gap:9px}
+ #entry select{width:87px}
+}
 .probs>div{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .probs span,.probs b{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .probs .badge{justify-content:center;min-width:46px}
@@ -970,6 +998,129 @@ function exportPack(books) {
   }
 }
 
+// Pages serves the public catalogue. The upload service is contacted only by submit().
+const UPLOAD_API='https://desktop-kvjoj3h.tail7b991e.ts.net:8443';
+const canPublish = /^https?:$/.test(location.protocol);
+
+function publicItem(raw) {
+  const allowed=['id','title','author','rating','masked','created'];
+  const validText=(s,n)=>typeof s==='string' && s.trim() && s.length<=n &&
+    !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s);
+  const invalid=()=>{throw Error('投稿数据格式无效')};
+  if(!raw || typeof raw!=='object' || Array.isArray(raw) ||
+      Object.keys(raw).length!==allowed.length || !allowed.every(k=>Object.hasOwn(raw,k)))invalid();
+  const {id,title,author,rating,masked,created}=raw;
+  if(typeof id!=='string' || !/^u_[a-f0-9]{32}$/.test(id) ||
+      !validText(title,180) || !validText(author,100) ||
+      !(rating===null || (Number.isInteger(rating)&&rating>=1&&rating<=5)) ||
+      !Number.isSafeInteger(created) || created<=0 || created>253402300799)invalid();
+
+  const prefix='data:image/webp;base64,';
+  if(typeof masked!=='string' || !masked.startsWith(prefix) || masked.length>2*1024*1024)invalid();
+  const encoded=masked.slice(prefix.length);
+  let bytes;
+  try{bytes=atob(encoded)}catch{invalid()}
+  if(bytes.length<20 || bytes.slice(0,4)!=='RIFF' || bytes.slice(8,12)!=='WEBP' ||
+      !['VP8 ','VP8L','VP8X'].includes(bytes.slice(12,16)) || btoa(bytes)!==encoded)invalid();
+  return {id,title:title.trim(),author:author.trim(),rating,masked,created};
+}
+
+function publicSnapshot(data){
+  if(data?.version!==1 || !Array.isArray(data.items))throw Error('无效的投稿目录');
+  const rows=data.items.map(publicItem);
+  if(new Set(rows.map(b=>b.id)).size!==rows.length)throw Error('投稿编号重复');
+  return rows;
+}
+
+// One snapshot key plus one independent key per unsynced ID. Publishing a newer
+// snapshot never clears another tab's unsynced entries or stores a raw upload.
+async function communityCache(mode,enqueue) {
+  const db=await new Promise((resolve,reject)=>{
+    const request=indexedDB.open('hcomic-community:'+new URL('.',location.href).pathname,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('cache');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  try {
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('cache',mode);
+      const result=enqueue(tx.objectStore('cache'));
+      tx.oncomplete=()=>resolve(result?.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }finally{db.close()}
+}
+
+function createCommunity(onChange){
+  let snapshot=[];
+  const pending=new Map();
+  function update(){
+    const all=new Map(snapshot.map(row=>[row.id,row]));
+    for(const [id,row] of pending)if(!all.has(id))all.set(id,row);
+    onChange([...all.values()].sort((a,b)=>a.created-b.created));
+  }
+  async function start(){
+    if(!canPublish)return;
+    try{
+      const entries=await communityCache('readonly',s=>s.getAll());
+      for(const record of entries){
+        try{
+          if(record?.version===1)snapshot=publicSnapshot(record);
+          else{
+            const row=publicItem(record);
+            pending.set(row.id,row);
+          }
+        }catch{/* Ignore damaged cache entries and refresh from Pages below. */}
+      }
+      if(snapshot.length||pending.size)update();
+    }catch{/* Browsing remains available when storage is disabled. */}
+    try{
+      const r=await fetch('./community.json',{mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-cache'});
+      if(!r.ok)return;
+      const next=publicSnapshot(await r.json());
+      if(!next.length&&!snapshot.length)return;
+      snapshot=next;
+      const synced=next.filter(b=>pending.delete(b.id));
+      update();
+      await communityCache('readwrite',s=>{
+        s.put({version:1,items:next},'snapshot');
+        for(const row of synced)s.delete(row.id);
+      });
+    }catch{/* Offline, invalid snapshot or cache quota: keep the last usable list. */}
+  }
+  async function submit(fields,invite){
+    if(!canPublish)throw Error('离线版仅支持本机录入');
+    if(!invite || !/^[\x21-\x7e]+$/.test(invite))throw Error('请填写有效的邀请码');
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),20000);
+    let response,data;
+    try{
+      response=await fetch(UPLOAD_API+'/v1/submissions',{
+        method:'POST',mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+        cache:'no-store',signal:controller.signal,
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+invite},
+        body:JSON.stringify(fields)
+      });
+      data=await response.json();
+    }catch{
+      throw Error(controller.signal.aborted?'投稿超时，请稍后重试或改选「仅本机」':'暂时无法连接投稿服务，请稍后重试或改选「仅本机」');
+    }finally{clearTimeout(timer)}
+    if(response.status!==201){
+      const message=data?.error;
+      throw Error(typeof message==='string' && message.length>0 && message.length<=200 && !message.includes(invite)
+        ? message : '投稿未成功，请稍后重试或改选「仅本机」');
+    }
+    const item=publicItem(data?.item);
+    pending.set(item.id,item);
+    update();
+    let cached=true;
+    try{await communityCache('readwrite',s=>s.put(item,item.id))}
+    catch{cached=false}
+    return {id:item.id,cached};
+  }
+  return {start,submit};
+}
+
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1001,9 +1152,23 @@ const owned=b=>state.counts[b.id]||0,liked=b=>state.likes.includes(b.id);
 const num=n=>String(n).padStart(3,'0');
 let page='home',books,byId,query='',status='all',tier='all',offset=0,historyLimit=6;
 const perPage=24, coverUrls=new Map();
+let submissions=[],deferredList=null;
+const community=createCommunity(rows=>{
+  // A pack keeps its original card references through the last flip.
+  if(opening||pack.open){deferredList=rows;return}
+  submissions=rows;
+  reloadBooks();
+  if(page==='home')updateProgress();
+  else if(page==='history')historyPage();
+  else {
+    $('.heading h2 small',main).textContent=page==='likes'?books.filter(liked).length:books.length;
+    filterBooks();
+  }
+});
 function reloadBooks(){
   const extraMap=new Map(extras.map(b=>[b.id,b]));
-  books=original.concat(extras.filter(b=>!originalIds.has(b.id))).map((b,i)=>{
+  const shared=submissions.map(b=>({...b,community:true}));
+  books=original.concat(extras.filter(b=>!originalIds.has(b.id)),shared).map((b,i)=>{
     const local=extraMap.get(b.id);
     const linked=names[b.id];
     const title=linked||local?.title||b.title;
@@ -1041,7 +1206,7 @@ function shortName(b){
 const closeButton='<button class="tool close" data-act="close" aria-label="关闭">'+icon('close',21)+'</button>';
 const badge=b=>`<span class="badge ${b.rank}">${b.rank}</span>`;
 function artType(b){return b.cover?'real':b.masked?'masked':'missing'}
-function kind(b){return b.local?'本机封面':b.cover?'原封面':b.masked?'打码封面':'像素插画'}
+function kind(b){return b.community?'公开投稿 · 打码封面':b.local?'本机封面':b.cover?'原封面':b.masked?'打码封面':'像素插画'}
 function cover(b,eager=false,defer=false){
   if(b.cover||b.masked){
     const img=defer&&observer?`<img data-img="${b.id}" decoding="async" alt="" draggable="false">`:
@@ -1124,7 +1289,7 @@ function render(){
   const count=page==='likes'?books.filter(liked).length:books.length;
   main.innerHTML=`<div class="bar heading"><h2>${title}<small>${count}</small></h2>
     <label class="search">${icon('search',18)}<input type="search" id="query" value="${esc(query)}" placeholder="搜索漫画或作者" aria-label="搜索漫画或作者"></label></div>
-    <div class="filters">${[['all','全部'],['got','已收集'],['none','未收集'],['local','本机录入'],['real','原封面'],['masked','打码封面'],['missing','像素插画']].map(([v,t])=>`<button data-filter="${v}" class="${v===status?'active':''}">${t}</button>`).join('')}
+    <div class="filters">${[['all','全部'],['got','已收集'],['none','未收集'],...(canPublish?[['community','投稿']]:[]),['local','本机录入'],['real','原封面'],['masked','打码封面'],['missing','像素插画']].map(([v,t])=>`<button data-filter="${v}" class="${v===status?'active':''}">${t}</button>`).join('')}
     <select id="tier" aria-label="稀有度"><option value="all">全部稀有度</option>${levels.map(r=>`<option ${tier===r?'selected':''}>${r}</option>`).join('')}</select></div>
     <div id="grid" class="grid"></div><div id="pager"></div>`;
   $('#query').oninput=e=>{query=e.target.value;offset=0;filterBooks()};
@@ -1138,9 +1303,9 @@ function filterBooks(){
   const q=norm(query);
   const arr=books.filter(b=>(page!=='likes'||liked(b))&&(tier==='all'||b.rank===tier)&&b.search.includes(q)&&
     (status==='all'||(status==='got'&&owned(b))||(status==='none'&&!owned(b))||
-      (status==='local'&&b.local)||status===artType(b)));
+      (status==='community'&&b.community)||(status==='local'&&b.local)||status===artType(b)));
   const order=b=>b.cover?3:b.partial?2:b.masked?1:0;
-  if(status==='local')arr.reverse();else arr.sort((a,b)=>order(b)-order(a));
+  if(status==='local'||status==='community')arr.reverse();else arr.sort((a,b)=>order(b)-order(a));
   if(offset>=arr.length)offset=Math.max(0,Math.floor((arr.length-1)/perPage)*perPage);
   $('#grid').innerHTML=arr.length?arr.slice(offset,offset+perPage).map(card).join(''):
     (page==='likes'&&!books.some(liked)?empty('点亮卡片上的爱心，把喜欢的漫画留在这里','浏览图鉴','album'):empty('没有符合条件的漫画','显示全部',page));
@@ -1172,6 +1337,7 @@ function detail(b){
   show(`<div class="large ${b.rank}">${cover(b)}${badge(b)}</div><div class="description">
     <small>${kind(b)}　/　${owned(b)?'已收集 × '+owned(b):'未收集'}</small>
     <h2 id="dialogTitle">${esc(b.title)}</h2><p>${esc(b.author||'佚名')}</p>
+    ${b.community?`<span class="submission-score">${b.rating?'投稿者评分　★ '+b.rating+' / 5':'投稿者未评分'}</span>`:''}
     ${b.adapted?'<small class="hint">公开版简写 · 关联本机 CSV 可查看原名</small>':''}
     ${b.cover?`<div class="line">${likeButton(b)}<button class="btn" data-edit="${b.id}">${icon('edit',17)}编辑信息</button></div>`:''}
     <div class="copy-actions">
@@ -1220,40 +1386,92 @@ function odds(){
     <p class="highlight">当前已连续 ${state.streak} 抽未获 SR 或以上</p>`);
 }
 function editor(b){
-  let picture=b?.cover || '', imageReady=Promise.resolve();
-
+  const allowPublic=!b&&canPublish;
+  let publish=allowPublic,busy=false;
   show(`<h2 id="dialogTitle">${b?'编辑漫画':'录入漫画'}</h2>
-    <form id="entry"><label class="file" id="pick"><input type="file" id="upload" accept="image/jpeg,image/png,image/webp" ${picture?'':'required'}>
-    <span id="preview">${picture?cover(b):icon('upload',28)}</span><b>选择封面 *</b><small>JPG、PNG 或 WebP，最大 5 MB</small></label>
-    <label>漫画名称 *<input name="title" type="text" required maxlength="500" placeholder="输入漫画名称" value="${esc(b?.title)}"></label>
-    <label>作者<input name="author" type="text" maxlength="200" placeholder="选填" value="${esc(b?.author)}"></label>
-    <small>仅保存在当前浏览器中，可在设置里导出备份。</small><div id="err" role="alert"></div>
-    <button class="btn primary wide" type="submit">${b?'保存修改':'加入卡池'}</button></form>`);
-  const form=$('#entry'),file=$('#upload'),error=$('#err'),button=$('button',form);
-  let serial=0;
+    <form id="entry" autocomplete="off">
+    <fieldset>
+      ${allowPublic?`<div class="entry-mode" role="group" aria-label="录入方式">
+        <button type="button" data-mode="public">公开投稿</button>
+        <button type="button" data-mode="local">仅本机</button>
+      </div>`:''}
+      <small class="entry-note"></small>
+      <label class="file" id="pick"><input type="file" id="upload" accept="image/jpeg,image/png,image/webp" ${b?.cover?'':'required'}>
+        <span id="preview">${b?.cover?cover(b):icon('upload',25)}</span>
+        <span class="file-label"><b>选择封面 *</b><small>JPG、PNG 或 WebP，最大 5 MB</small></span>
+      </label>
+      <label>漫画名称 *<input name="title" type="text" required placeholder="输入漫画名称" value="${esc(b?.title)}"></label>
+      <div class="entry-credits">
+        <label>作者<span class="public-only"> *</span><input name="author" type="text" value="${esc(b?.author)}"></label>
+        <label class="public-only">评分<select name="rating" aria-label="评分（选填）">
+          <option value="">不评分</option>${[5,4,3,2,1].map(v=>`<option value="${v}">${v} 分</option>`).join('')}
+        </select></label>
+      </div>
+      <label class="public-only">邀请码 *<input id="invite" type="password" placeholder="仅用于本次投稿" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    </fieldset>
+    <div id="err" role="alert"></div>
+    <button class="btn primary wide" type="submit"></button></form>`,'entry-dialog');
+  const form=$('#entry'),file=$('#upload'),error=$('#err'),button=$('[type=submit]',form);
+  const invite=$('#invite',form),fields=$('fieldset',form);
+  const {title:titleInput,author:authorInput,rating}=form.elements;
+  const action=()=>publish?'提交公开投稿':b?'保存修改':'加入本机卡池';
+  function setMode(isPublic){
+    publish=isPublic;
+    error.textContent='';
+    for(const tab of $$('[data-mode]',form))tab.setAttribute('aria-pressed',String((tab.dataset.mode==='public')===publish));
+    for(const el of $$('.public-only',form))el.hidden=!publish;
+    invite.disabled=rating.disabled=!publish;
+    invite.required=authorInput.required=publish;
+    if(!publish)invite.value='';
+    titleInput.maxLength=publish?180:500;
+    authorInput.maxLength=publish?100:200;
+    authorInput.placeholder=publish?'输入作者名':'选填';
+    $('.entry-note',form).textContent=publish?
+      '名称、作者和评分将公开。封面会上传到投稿服务，整图打码后公开展示。':
+      '仅保存在当前浏览器，可在设置中导出备份。';
+    button.textContent=action();
+  }
+  for(const tab of $$('[data-mode]',form))tab.onclick=()=>setMode(tab.dataset.mode==='public');
+  setMode(allowPublic);
+  const preview=$('#preview',form),fileLabel=$('.file-label b',form);
   file.onchange=()=>{
-    const request=++serial;
-    const curr=file.files[0];
-    if(!curr)return;
-    button.disabled=true;
-    error.textContent='';picture='';
-    imageReady=asCover(curr).then(url=>{
-      if(request!==serial)return;
-      picture=url;
-      $('#preview',form).innerHTML=`<img src="${url}" alt="预览">`;
-    }).catch(e=>{
-      if(request!==serial)return;
-      error.textContent=e.message;file.value='';$('#preview',form).innerHTML=icon('upload',28);
-    }).finally(()=>{if(request===serial)button.disabled=false});
+    error.textContent='';
+    const chosen=file.files[0];
+    if(chosen&&(!chosen.size||chosen.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(chosen.type))){
+      file.value='';
+      error.textContent='请选择不超过 5 MB 的 JPG、PNG 或 WebP 封面';
+    }
+    const image=file.files[0];
+    fileLabel.textContent=image?'已选封面 · '+Math.ceil(image.size/1024)+' KB':'选择封面 *';
+    preview.innerHTML=image?icon('check',25):b?.cover?cover(b):icon('upload',25);
   };
+  modal.addEventListener('close',()=>{invite.value='';file.value=''}, {once:true});
   form.onsubmit=async e=>{
     e.preventDefault();
-    button.disabled=true;
+    if(busy)return;
+    busy=fields.disabled=button.disabled=true;
+    button.textContent=publish?'正在提交…':'正在保存…';
+    error.textContent='';
     try{
-      await imageReady;
-      const title=form.elements.title.value.trim(),author=form.elements.author.value.trim();
-      if(!title||!picture)throw Error('请填写名称并选择封面');
+      const title=titleInput.value.trim(),author=authorInput.value.trim();
+      if(!title||(!file.files.length&&!b?.cover))throw Error('请填写名称并选择封面');
+      if(publish&&!author)throw Error('公开投稿需要填写作者');
+      if(title.length>titleInput.maxLength||author.length>authorInput.maxLength)
+        throw Error('名称最多 '+titleInput.maxLength+' 字，作者最多 '+authorInput.maxLength+' 字');
       if(books.some(x=>x.id!==b?.id&&x.title===title&&x.author===author))throw Error('这部漫画已经在卡池中');
+      let picture=file.files.length?await asCover(file.files[0]):b.cover;
+      if(!form.isConnected||!modal.open)return;
+      if(publish){
+        const result=await community.submit({title,author,rating:rating.value?Number(rating.value):null,cover:picture},invite.value.trim());
+        invite.value='';
+        if(!form.isConnected||!modal.open)return notice('投稿成功，请在图鉴中查看');
+        modal.close();
+        page='album';status='community';query='';tier='all';offset=0;
+        render();window.scrollTo(0,0);
+        detail(byId.get(result.id));
+        $('.description',modal).insertAdjacentHTML('afterbegin',`<div class="submission-confirm" role="status">${result.cached?'投稿成功，其他人可在同步后查看':'已投稿，本机缓存失败，请等待图鉴同步'}</div>`);
+        return;
+      }
       if(picture.startsWith('covers/')){
         const r=await fetch(picture);
         if(!r.ok)throw Error('原图载入失败，请重新选择封面');
@@ -1269,8 +1487,13 @@ function editor(b){
       extras=await readBooks();reloadBooks();
 
       modal.close();if(pack.open)pack.close();navigate('home');notice(b?'修改已保存':'已加入卡池');
-    }catch(err){error.textContent=err.message}
-    finally{button.disabled=false}
+    }catch(err){
+      error.textContent=err.message;
+      error.scrollIntoView({block:'nearest'});
+    }finally{
+      busy=fields.disabled=button.disabled=false;
+      button.textContent=action();
+    }
   };
 }
 function manage(connect=false){
@@ -1416,6 +1639,7 @@ pack.onpointerup=e=>{
 };
 pack.onclose=()=>{
   dragFrom=null;round=[];pack.replaceChildren();
+  if(deferredList){submissions=deferredList;deferredList=null;reloadBooks()}
   if(page==='home')updateProgress();else render();
 };
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
@@ -1467,6 +1691,7 @@ document.addEventListener('click',async e=>{
 });
 render();
 
+community.start();
 readBooks().then(list=>{
   if(!list.length)return;
   extras=list;reloadBooks();
