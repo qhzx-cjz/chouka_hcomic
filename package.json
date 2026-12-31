@@ -2,5 +2,10 @@
   "name": "midnight-manga",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/*.test.mjs" }
+  "scripts": {
+    "build": "node tools/bundle.mjs",
+    "check": "node tools/bundle.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/foil.browser.cjs"
+  }
 }
