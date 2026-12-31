@@ -200,9 +200,9 @@ export function mountFoil(button){
     if(attached)button.dataset.renderer='svg';
   });
   return {
-    paint(angles,progress,dir,face,pull){
+    paint(angles,progress,dir,face,pull,flight){
       pose=foilRotation(angles);
-      tear=[progress,dir,face,pull];
+      tear=[progress,dir,face,pull,flight];
       render();
     },
     destroy(){

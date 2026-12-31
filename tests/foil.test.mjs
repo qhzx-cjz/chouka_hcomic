@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {foilMesh,foilHome,foilRotation,foilPoint} from '../src/foil-mesh.js';
 import {spinPose,settleSpin} from '../src/foil-control.js';
+import {sealLine,sealGrab,pullSeal} from '../src/seal.js';
 
 test('one wrapper width per turn and no horizontal limit',()=>{
   for(const delta of [-6,-1,1,27]){
@@ -51,4 +52,26 @@ test('a continuous peel leaves the attached part still, with a real gap elsewher
       }
     }
   }
+});
+
+test('seam grab, progress, reversal and resume use the projected touch distance on either side',()=>{
+  for(const yaw of [0,24,180,-165,350,535])for(const width of [103,193,340]){
+    const rect={top:120,left:19,width,height:width*468/320};
+    const line=sealLine({yaw,pitch:-14,roll:4},rect);
+    const along=u=>[line.first.x+line.ux*line.length*u,line.first.y+line.uy*line.length*u];
+    assert(!sealGrab(line,rect.left+width/2,rect.top+rect.height/2));
+    for(const dir of [-1,1]){
+      const start=dir===1?0:1;
+      const grab=sealGrab(line,...along(start));
+      for(const f of [.2,.41,.56,.91,.3,1,1.2]){
+        const result=pullSeal(grab,0,1,...along(start+dir*f));
+        assert.equal(result.direction,dir);
+        assert(Math.abs(result.progress-Math.min(1,f))<1e-10);
+      }
+      const middle=sealGrab(line,...along(start+dir*.3));
+      assert(Math.abs(pullSeal(middle,.3,dir,...along(start+dir*.7)).progress-.7)<1e-10);
+      assert.equal(pullSeal(middle,.3,dir,...along(start+dir)).progress,1);
+    }
+  }
+  assert(!sealLine({yaw:90,pitch:0,roll:0},{width:200,height:293,left:0,top:0}).enabled);
 });

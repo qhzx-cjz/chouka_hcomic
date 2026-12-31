@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
 const modules = ['csv','game','icons','scenery','store','mask-editor','community',
-  'foil-mesh','foil-software','foil-renderer','foil-control','main'];
+  'foil-mesh','foil-software','foil-renderer','seal','foil-control','main'];
 export function bundle(data) {
   const js = modules.map(name => read('src/'+name+'.js')
     .replace(/^import .*;[\r\n]+/gm,'').replace(/^export /gm,'')).join('\n');

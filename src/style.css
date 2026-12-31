@@ -50,6 +50,8 @@ h2,h3,p{margin:0}
 #packet:before{content:"";position:absolute;bottom:-10%;left:-13%;height:13%;width:126%;background:radial-gradient(closest-side,#45316e4a,transparent);transform:translateX(var(--shadow-x,0%)) scaleX(var(--depth,1));pointer-events:none}
 #packet:after{content:"";position:absolute;inset:-8% -12%;touch-action:none}
 #packet.turning{cursor:grabbing}
+#packet.on-seam,#packet.tearing{cursor:ew-resize}
+.seal-tip{width:12px;height:12px;position:absolute;border:2px solid #fff;border-radius:50%;background:#ffcb45;box-shadow:0 0 0 2px #46359f,0 0 15px #ffe583;transform:translate(-50%,-50%);pointer-events:none}
 #packet .foil-scene{inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(4px 10px 8px #28155936)}
 .pouch,.foil{display:block;height:100%;width:100%;overflow:visible}
 .pouch{transform:perspective(900px) rotateZ(-5deg) rotateY(-14deg);pointer-events:none}
@@ -57,13 +59,16 @@ h2,h3,p{margin:0}
 #pack-hint,.pack-note,.reset-pack{display:flex;align-items:center;justify-content:center;gap:7px}
 #pack-hint{position:absolute;bottom:0;color:var(--muted);font-size:13px;font-weight:600;line-height:28px;pointer-events:none}
 .pack-note svg{color:var(--violet)}
+.pack-note i{height:12px;width:1px;background:#c8c0df;margin:0 4px}
+.seal-state{font-variant-numeric:tabular-nums;color:var(--violet)}
 .reset-pack{color:var(--violet);pointer-events:auto;padding:0 7px;text-decoration:underline;text-underline-offset:3px}
 .reset-pack:after{content:"";position:absolute;inset:-6px}
 .reset-pack{position:relative}
-.opening #packet{animation:slide .23s .04s ease-in forwards;pointer-events:none}
+.opening #packet{pointer-events:none}
+.opening #packet.unsealed{animation:slide .31s ease-in forwards}
 .opening #pack-hint{visibility:hidden}
-.opening .galaxy{animation:burst .28s ease-out forwards}
-@keyframes slide{to{transform:perspective(900px) translateY(65%) rotateX(-24deg) rotate(-9deg);opacity:0}}
+.arena:has(.unsealed) .galaxy{animation:burst .3s ease-out forwards}
+@keyframes slide{from{transform:translateY(-3%)}to{transform:perspective(900px) translateY(83%) rotateX(-24deg) rotate(-9deg);opacity:0}}
 @keyframes burst{to{opacity:0;transform:scale(1.24)}}
 .controls{width:min(100% - 44px,426px);padding:10px 0 clamp(11px,2.7vh,32px);flex:none}
 .draw-buttons{display:grid;grid-template-columns:1fr 1.42fr;gap:14px}

@@ -60,6 +60,8 @@ h2,h3,p{margin:0}
 #packet:before{content:"";position:absolute;bottom:-10%;left:-13%;height:13%;width:126%;background:radial-gradient(closest-side,#45316e4a,transparent);transform:translateX(var(--shadow-x,0%)) scaleX(var(--depth,1));pointer-events:none}
 #packet:after{content:"";position:absolute;inset:-8% -12%;touch-action:none}
 #packet.turning{cursor:grabbing}
+#packet.on-seam,#packet.tearing{cursor:ew-resize}
+.seal-tip{width:12px;height:12px;position:absolute;border:2px solid #fff;border-radius:50%;background:#ffcb45;box-shadow:0 0 0 2px #46359f,0 0 15px #ffe583;transform:translate(-50%,-50%);pointer-events:none}
 #packet .foil-scene{inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(4px 10px 8px #28155936)}
 .pouch,.foil{display:block;height:100%;width:100%;overflow:visible}
 .pouch{transform:perspective(900px) rotateZ(-5deg) rotateY(-14deg);pointer-events:none}
@@ -67,13 +69,16 @@ h2,h3,p{margin:0}
 #pack-hint,.pack-note,.reset-pack{display:flex;align-items:center;justify-content:center;gap:7px}
 #pack-hint{position:absolute;bottom:0;color:var(--muted);font-size:13px;font-weight:600;line-height:28px;pointer-events:none}
 .pack-note svg{color:var(--violet)}
+.pack-note i{height:12px;width:1px;background:#c8c0df;margin:0 4px}
+.seal-state{font-variant-numeric:tabular-nums;color:var(--violet)}
 .reset-pack{color:var(--violet);pointer-events:auto;padding:0 7px;text-decoration:underline;text-underline-offset:3px}
 .reset-pack:after{content:"";position:absolute;inset:-6px}
 .reset-pack{position:relative}
-.opening #packet{animation:slide .23s .04s ease-in forwards;pointer-events:none}
+.opening #packet{pointer-events:none}
+.opening #packet.unsealed{animation:slide .31s ease-in forwards}
 .opening #pack-hint{visibility:hidden}
-.opening .galaxy{animation:burst .28s ease-out forwards}
-@keyframes slide{to{transform:perspective(900px) translateY(65%) rotateX(-24deg) rotate(-9deg);opacity:0}}
+.arena:has(.unsealed) .galaxy{animation:burst .3s ease-out forwards}
+@keyframes slide{from{transform:translateY(-3%)}to{transform:perspective(900px) translateY(83%) rotateX(-24deg) rotate(-9deg);opacity:0}}
 @keyframes burst{to{opacity:0;transform:scale(1.24)}}
 .controls{width:min(100% - 44px,426px);padding:10px 0 clamp(11px,2.7vh,32px);flex:none}
 .draw-buttons{display:grid;grid-template-columns:1fr 1.42fr;gap:14px}
@@ -1582,7 +1587,7 @@ function foilMesh(){
 
   // Shape the pillow around the card stack, then press it almost flat at
   // either seal. The tooth, crimp and the tiny paper wrinkles are in object space.
-  function shape(progress=0,direction=1,face=1,pull=0){
+  function shape(progress=0,direction=1,face=1,pull=0,flight=0){
     const length=limit(progress,0,1)*320;
     const radius=18+length*.27;
     for(const name of ['body','strip']){
@@ -1617,12 +1622,15 @@ function foilMesh(){
               // An inextensible rolled strip. Arc length, not a clock, is the
               // distance from this vertex to the moving rupture front.
               xx+=direction*(free-arc+face*zz*Math.sin(bend));
-              yy+=rise*(-.13+pull*.23)-lift*5;
+              yy+=rise*(-.13+pull*.11)-lift*5;
               zz=face*rise+zz*Math.cos(bend);
             }else if(free>0){
               const gap=lift*(1-blendStep((y-42)/38));
               yy+=gap*(5+3*progress);
               zz+=s*gap*(3.5+4*progress);
+            }
+            if(strip&&flight){
+              xx+=direction*420*flight;yy-=flight*(250+across*165);
             }
             put(k,xx,yy,zz,s===1?u:1-u,y/468,g.mat);
           }
@@ -1910,9 +1918,9 @@ function mountFoil(button){
     if(attached)button.dataset.renderer='svg';
   });
   return {
-    paint(angles,progress,dir,face,pull){
+    paint(angles,progress,dir,face,pull,flight){
       pose=foilRotation(angles);
-      tear=[progress,dir,face,pull];
+      tear=[progress,dir,face,pull,flight];
       render();
     },
     destroy(){
@@ -1924,6 +1932,41 @@ function mountFoil(button){
       }
     }
   };
+}
+
+// Compute along and across in CSS pixels. Yaw, tilt, roll and perspective
+// change the seam's apparent position, length and even its drawing direction.
+function sealLine(pose,rect){
+  const m=foilRotation(pose),face=m[8]<0?-1:1;
+  const project=x=>{
+    const p=foilPoint(m,x,-211,face);
+    return {x:rect.left+rect.width*(.5+p.x/320),y:rect.top+rect.height*(.5+p.y/468)};
+  };
+  const first=project(-160),last=project(160);
+  const dx=last.x-first.x,dy=last.y-first.y;
+  const length=Math.hypot(dx,dy)||1;
+  return {first,face,length,ux:dx/length,uy:dy/length,
+    enabled:length>=rect.width*.47,margin:Math.max(23,rect.height*.073)};
+}
+function sealGrab(line,x,y){
+  const {first,ux,uy,length,margin}=line;
+  const along=(x-first.x)*ux+(y-first.y)*uy;
+  const across=(y-first.y)*ux-(x-first.x)*uy;
+  if(!line.enabled||along< -margin*.6||along>length+margin*.6||Math.abs(across)>margin)return null;
+  return {line,x,y,along:limit(along/length,0,1)};
+}
+function pullSeal(grab,start,dir,x,y){
+  const {ux,uy,length,face}=grab.line;
+  const dx=x-grab.x,dy=y-grab.y;
+  const travel=dx*ux+dy*uy;
+  const direction=start>0?dir:(travel<0?-1:1);
+  const remaining=direction>0?1-grab.along:grab.along;
+  // Keep the seam attached up to the pull point. Someone picking up a
+  // half-open strip can resume at the tip without pulling beyond the screen.
+  const span=limit(remaining/Math.max(.001,1-start),.5,1);
+  const progress=limit(start+direction*travel/(length*span),0,1);
+  return {progress:progress>1-1e-6?1:progress,direction,face,
+    pull:limit((dy*ux-dx*uy)*face*2/length,-1,1)};
 }
 
 function spinPose(origin,dx,dy,width){
@@ -1942,21 +1985,37 @@ function wrapperControl(button,open,reduce){
   const scene=mountFoil(button);
   const home=button.closest('.home'),reset=home.querySelector('.reset-pack');
   const hint=home.querySelector('.pack-note');
-  const label=hint.innerHTML;
+  const status=home.querySelector('.seal-state'),tip=home.querySelector('.seal-tip');
   const controller=new AbortController(),{signal}=controller;
   const listen=(el,type,fn,options={})=>el.addEventListener(type,fn,{...options,signal});
   let pose={...foilHome},base=pose,goal=pose;
   let current=null,frame=0,prior=0,suppress=false,locked=false;
-  let progress=0,direction=1,side=1,pull=0;
+  let progress=0,direction=1,side=1,pull=0,flight=0;
 
   function paint(){
-    scene.paint(pose,progress,direction,side,pull);
+    scene.paint(pose,progress,direction,side,pull,flight);
     const yaw=pose.yaw*degrees;
     button.dataset.yaw=pose.yaw.toFixed(2);
     button.dataset.pitch=pose.pitch.toFixed(2);
     button.dataset.tear=progress.toFixed(4);
     button.style.setProperty('--depth',.23+.77*Math.abs(Math.cos(yaw)));
     button.style.setProperty('--shadow-x',(-Math.sin(yaw)*7).toFixed(2)+'%');
+    const cutting=current?.mode==='tear';
+    const partial=progress>0||cutting;
+    status.hidden=!partial;hint.hidden=partial;
+    if(partial){
+      const pct=progress===1?100:Math.floor(progress*100);
+      const text=progress===1?'松开十连抽':('已撕开 '+pct+'%　'+(cutting?'滑到另一端':'沿封口继续滑动'));
+      if(status.textContent!==text)status.textContent=text;
+    }
+    const action=progress?'复原':'回正';
+    if(reset.textContent!==action)reset.textContent=action;
+    tip.hidden=!progress||locked;
+    if(!tip.hidden){
+      const at=foilPoint(foilRotation(pose),direction*(progress*320-160),-192,side);
+      tip.style.left=(50+at.x/3.2)+'%';
+      tip.style.top=(50+at.y/4.68)+'%';
+    }
   }
   const stop=()=>{cancelAnimationFrame(frame);frame=0;prior=0};
   function step(time){
@@ -1982,8 +2041,9 @@ function wrapperControl(button,open,reduce){
   function rest(){
     stop();current=null;locked=false;suppress=false;
     button.classList.remove('turning','tearing');
-    reset.hidden=true;hint.innerHTML=label;
-    progress=pull=0;direction=side=1;
+    reset.hidden=true;
+    progress=pull=flight=0;direction=side=1;
+    button.classList.remove('unsealed','on-seam');
     pose={...foilHome};base=goal=pose;
     paint();
   }
@@ -1992,22 +2052,28 @@ function wrapperControl(button,open,reduce){
     progress=pull=0;direction=side=1;
     base={...foilHome,yaw:foilHome.yaw+360*Math.round((pose.yaw-foilHome.yaw)/360)};
     ease(base);
-    hint.innerHTML=label;reset.hidden=true;
+    reset.hidden=true;
   }
   function down(e){
     if(current||locked||!e.isPrimary||e.button!==0)return;
     suppress=false;stop();
     const box=button.getBoundingClientRect();
+    const grab=sealGrab(sealLine(pose,box),e.clientX,e.clientY);
     current={id:e.pointerId,x:e.clientX,y:e.clientY,startPose:{...pose},width:box.width,
-      lastX:e.clientX,lastTime:e.timeStamp,velocity:0,moved:false,mode:'turn'};
+      lastX:e.clientX,lastTime:e.timeStamp,velocity:0,moved:false,mode:grab?'tear':'turn',
+      grab,start:progress,dir:direction,side,pull};
+    if(grab){suppress=true;button.classList.add('tearing');paint()}
     button.setPointerCapture(e.pointerId);
   }
   function move(e){
     const d=current;
     if(locked||!e.isPrimary)return;
     if(!d){
-      if(e.pointerType!=='mouse'||reduce.matches||progress||e.buttons)return;
+      if(e.pointerType!=='mouse'||e.buttons)return;
       const box=button.getBoundingClientRect();
+      const onSeal=!!sealGrab(sealLine(pose,box),e.clientX,e.clientY);
+      button.classList.toggle('on-seam',onSeal);
+      if(reduce.matches||progress||onSeal)return;
       const x=limit((e.clientX-box.left)/box.width-.5,-.55,.55);
       const y=limit((e.clientY-box.top)/box.height-.5,-.55,.55);
       ease({yaw:base.yaw+x*10,pitch:base.pitch-y*10,roll:base.roll});
@@ -2018,6 +2084,13 @@ function wrapperControl(button,open,reduce){
     if(!d.moved&&dx*dx+dy*dy<25)return;
     d.moved=true;suppress=true;
     reset.hidden=false;
+    if(d.mode==='tear'){
+      const next=pullSeal(d.grab,d.start,d.dir,e.clientX,e.clientY);
+      progress=next.progress;direction=next.direction;side=d.start?d.side:next.face;
+      pull=next.pull;
+      paint();
+      return;
+    }
     button.classList.add('turning');
     const dt=e.timeStamp-d.lastTime;
     if(dt>0){
@@ -2031,10 +2104,19 @@ function wrapperControl(button,open,reduce){
   function release(e,cancelled=false){
     const d=current;
     if(!d||d.id!==e.pointerId)return;
-    if(!cancelled&&d.lastX!==e.clientX)move(e);
+    if(!cancelled)move(e);
     current=null;
     button.classList.remove('turning','tearing');
     if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
+    if(d.mode==='tear'){
+      if(cancelled){
+        progress=d.start;direction=d.dir;side=d.side;pull=d.pull;
+      }
+      base=pose;
+      paint();
+      if(!cancelled&&progress===1)open();
+      return;
+    }
     if(cancelled){suppress=true;ease(base);return}
     if(!d.moved){ease(base);return}
     const velocity=reduce.matches||e.timeStamp-d.lastTime>80?0:d.velocity;
@@ -2045,6 +2127,8 @@ function wrapperControl(button,open,reduce){
   listen(button,'pointermove',move);
   listen(button,'pointerup',e=>release(e));
   for(const type of ['pointercancel','lostpointercapture'])listen(button,type,e=>release(e,true));
+  listen(window,'blur',()=>{if(current)release({pointerId:current.id},true)});
+  listen(button,'contextmenu',e=>e.preventDefault());
   listen(button,'pointerleave',()=>{if(!locked&&!current&&!progress)ease(base)});
   listen(button,'click',e=>{
     if(e.detail>0&&suppress){e.preventDefault();e.stopPropagation();suppress=false}
@@ -2060,8 +2144,34 @@ function wrapperControl(button,open,reduce){
     ease(base);
   });
   listen(reset,'click',restore);
+
+  function unwrap(done){
+    stop();locked=true;
+    if(current){
+      const d=current;current=null;
+      if(button.hasPointerCapture(d.id))button.releasePointerCapture(d.id);
+    }
+    const start=performance.now(),initial=progress,from={...pose};
+    const aligned=Math.round(pose.yaw/180)*180;
+    if(!progress){direction=side=Math.cos(pose.yaw*degrees)<0?-1:1}
+    const duration=385*(1-progress);
+    const tick=now=>{
+      const elapsed=Math.max(0,now-start);
+      const t=duration?limit(elapsed/duration,0,1):1;
+      const easeOut=t*t*(3-2*t);
+      progress=initial+(1-initial)*easeOut;
+      flight=limit((elapsed-duration)/315,0,1);
+      const center=initial===1?flight:easeOut;
+      pose={yaw:from.yaw+(aligned-from.yaw)*center,pitch:from.pitch*(1-center),roll:from.roll*(1-center)};
+      if(t===1)button.classList.add('unsealed');
+      paint();
+      if(flight<1&&!reduce.matches&&!document.hidden){frame=requestAnimationFrame(tick);return}
+      frame=0;done();
+    };
+    tick(start);
+  }
   rest();
-  return {reset:rest,destroy(){stop();controller.abort();scene.destroy()}};
+  return {reset:rest,unwrap,destroy(){stop();controller.abort();scene.destroy()}};
 }
 
 const $=(sel,root=document)=>root.querySelector(sel);
@@ -2211,8 +2321,9 @@ function home(){
     <div class="progress"></div>
     <div class="arena">
       <div class="galaxy" aria-hidden="true"><i></i><i></i><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></div>
-      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span></button>
-      <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动包身旋转</span>
+      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span><span class="seal-tip" hidden></span></button>
+      <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动旋转 <i></i> 横滑封条开包</span>
+        <span class="seal-state" hidden></span>
         <button type="button" class="reset-pack" hidden>回正</button></div>
     </div>
     <div class="controls">
@@ -2539,7 +2650,8 @@ function startPack(quantity){
   const fast=state.quick||reduce.matches;
   if(fast||pack.open)return deal(fast);
   document.body.classList.add('opening');
-  setTimeout(()=>deal(false),255);
+  if(wrapper)wrapper.unwrap(()=>deal(false));
+  else deal(false);
 }
 // Prepare the rest of the pack in small batches while the first card is onscreen.
 function warmPile(){

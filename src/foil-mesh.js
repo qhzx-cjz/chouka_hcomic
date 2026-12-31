@@ -86,7 +86,7 @@ export function foilMesh(){
 
   // Shape the pillow around the card stack, then press it almost flat at
   // either seal. The tooth, crimp and the tiny paper wrinkles are in object space.
-  function shape(progress=0,direction=1,face=1,pull=0){
+  function shape(progress=0,direction=1,face=1,pull=0,flight=0){
     const length=limit(progress,0,1)*320;
     const radius=18+length*.27;
     for(const name of ['body','strip']){
@@ -121,12 +121,15 @@ export function foilMesh(){
               // An inextensible rolled strip. Arc length, not a clock, is the
               // distance from this vertex to the moving rupture front.
               xx+=direction*(free-arc+face*zz*Math.sin(bend));
-              yy+=rise*(-.13+pull*.23)-lift*5;
+              yy+=rise*(-.13+pull*.11)-lift*5;
               zz=face*rise+zz*Math.cos(bend);
             }else if(free>0){
               const gap=lift*(1-blendStep((y-42)/38));
               yy+=gap*(5+3*progress);
               zz+=s*gap*(3.5+4*progress);
+            }
+            if(strip&&flight){
+              xx+=direction*420*flight;yy-=flight*(250+across*165);
             }
             put(k,xx,yy,zz,s===1?u:1-u,y/468,g.mat);
           }

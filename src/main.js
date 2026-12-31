@@ -153,8 +153,9 @@ function home(){
     <div class="progress"></div>
     <div class="arena">
       <div class="galaxy" aria-hidden="true"><i></i><i></i><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></div>
-      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span></button>
-      <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动包身旋转</span>
+      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span><span class="seal-tip" hidden></span></button>
+      <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动旋转 <i></i> 横滑封条开包</span>
+        <span class="seal-state" hidden></span>
         <button type="button" class="reset-pack" hidden>回正</button></div>
     </div>
     <div class="controls">
@@ -481,7 +482,8 @@ function startPack(quantity){
   const fast=state.quick||reduce.matches;
   if(fast||pack.open)return deal(fast);
   document.body.classList.add('opening');
-  setTimeout(()=>deal(false),255);
+  if(wrapper)wrapper.unwrap(()=>deal(false));
+  else deal(false);
 }
 // Prepare the rest of the pack in small batches while the first card is onscreen.
 function warmPile(){
