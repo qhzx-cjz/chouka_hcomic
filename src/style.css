@@ -65,10 +65,8 @@ h2,h3,p{margin:0}
 .reset-pack:after{content:"";position:absolute;inset:-6px}
 .reset-pack{position:relative}
 .opening #packet{pointer-events:none}
-.opening #packet.unsealed{animation:slide .31s ease-in forwards}
 .opening #pack-hint{visibility:hidden}
 .arena:has(.unsealed) .galaxy{animation:burst .3s ease-out forwards}
-@keyframes slide{from{transform:translateY(-3%)}to{transform:perspective(900px) translateY(83%) rotateX(-24deg) rotate(-9deg);opacity:0}}
 @keyframes burst{to{opacity:0;transform:scale(1.24)}}
 .controls{width:min(100% - 44px,426px);padding:10px 0 clamp(11px,2.7vh,32px);flex:none}
 .draw-buttons{display:grid;grid-template-columns:1fr 1.42fr;gap:14px}
@@ -109,7 +107,7 @@ nav button[aria-current=page] svg{stroke-width:2.2;fill:#e8e3ff}
 .heart[aria-pressed=true]{color:#ef3875}
 .heart[aria-pressed=true] svg{fill:currentColor}
 .tile,.slot{min-width:0;position:relative}
-.tile>.heart,.slot>.heart{position:absolute;top:8px;right:8px}
+.tile>.heart,.card-solid>.heart{position:absolute;top:8px;right:8px}
 .heading{gap:16px;margin:12px 0 20px;flex-wrap:wrap}
 h2{font-size:22px;line-height:1.4;font-weight:850}
 h3{font-size:17px;margin-top:16px}
@@ -149,21 +147,15 @@ dialog::backdrop{background:#18143585}
 .see-all{font-size:14px;font-weight:750;min-height:42px;color:var(--violet);padding:0 4px}
 .complete .see-all,.complete [data-act=one],.complete.overview [data-act=info],#pack:not(.complete) .actions [data-draw],#pack:not(.complete) [data-act=back],.complete:not(.overview) [data-act=back]{display:none}
 .pile{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:12px 0}
-#pack:not(.overview) .slot{width:min(77vw,39vh,335px);width:min(77vw,39dvh,335px)}
-#pack:not(.overview) .flip{touch-action:pan-y;cursor:pointer}
+#pack:not(.overview) .slot{width:min(75vw,36vh,326px);width:min(75vw,36dvh,326px)}
 .face{width:100%;border:5px solid #fff;outline:2px solid var(--trim);border-radius:18px;box-shadow:0 5px 16px #30274732}
 #pack:not(.overview) .face .badge,.large .badge{left:12px;top:12px;font-size:18px;padding:7px 11px}
 #pack:not(.overview) .heart{width:40px;height:40px;top:16px;right:16px}
 #pack:not(.overview) .new{top:51px;left:12px;font-size:13px}
-#pack:not(.overview) .caption{text-align:center;font-size:17px;margin:24px -12px 2px}
+#pack:not(.overview) .caption{text-align:center;font-size:17px;margin:25px -12px 2px}
 #pack:not(.overview) .imprint,.large .imprint{font-size:21px}
-#pack:not(.overview,.complete) .face{box-shadow:0 4px #fff,0 7px #c6bdde,0 10px #fff,0 13px #c6bdde,0 17px 26px #33225b2e}
-#pack:not(.overview,.fast) .slot:not([hidden]){animation:flipIn .3s cubic-bezier(.19,.75,.25,1) both}
-@keyframes flipIn{from{transform:perspective(850px) translate3d(18%,9%,-90px) rotateY(-58deg) rotateZ(8deg);opacity:.42}to{transform:perspective(850px) translateZ(0)}}
 .overview .pile{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 20px;align-items:start;align-content:center}
 .overview .face{border-radius:12px;border-width:3px}
-.overview:not(.fast) .slot{animation:settle .22s calc(var(--order)*22ms) ease-out both}
-@keyframes settle{from{transform:perspective(540px) translateY(16px) rotateY(44deg);opacity:0}to{transform:perspective(540px) translateY(0);opacity:1}}
 .actions{gap:14px;justify-content:center;padding:22px 0 calc(26px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:1;background:linear-gradient(transparent 0%,var(--paper) 22%)}
 .actions .btn{height:50px;flex:1;max-width:195px;padding:6px 9px;font-size:16px}
 /* Dialogs */
@@ -184,7 +176,7 @@ dialog::backdrop{background:#18143585}
 .copy-actions .btn{white-space:nowrap}
 .copy-status{position:absolute;top:calc(100% + 8px);width:100%;font-size:13px;line-height:18px;color:var(--violet);font-weight:650}
 .copy-actions+.danger{margin-top:14px}
-.large{margin:auto;width:min(80%,260px,33vh);box-shadow:0 2px 9px #25173927;border-color:var(--trim)}
+.large{margin:auto;box-shadow:0 2px 9px #25173927;border-color:var(--trim)}
 .large img,.face img,.picture img,.mini img{object-fit:contain;background:#f6f2ff}
 .danger,#err{color:#be2846;font-size:14px}
 .form,.file,.file span,.probs>div{display:flex;align-items:center;justify-content:center}
@@ -326,7 +318,6 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
  #pack:not(.overview) .imprint,.large .imprint{font-size:16px}
 }
 @media(max-height:710px){
- .detail .large{width:min(80%,26dvh)}
  #modal .description .line{margin:12px 0}
  :root{--foot:calc(59px + env(safe-area-inset-bottom))}
  .at-home .top{padding:12px 16px 4px}
@@ -354,10 +345,10 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
  .rule{margin-top:6px}
  #pack:not(.overview) .pile{padding:4px}
  #pack:not(.overview) .slot{width:70%;max-width:550px}
- #pack:not(.overview) .flip{display:flex;align-items:center;gap:20px}
- #pack:not(.overview) .face{width:32vh;flex:none}
+ #pack:not(.overview) .slot{display:flex;align-items:center;gap:20px}
+ #pack:not(.overview) .card-scene{width:32vh;flex:none}
  #pack:not(.overview) .caption{margin:0}
- #pack:not(.overview) .heart{right:auto;left:calc(32vh - 38px);top:6px;width:30px;height:30px}
+ #pack:not(.overview) .heart{right:6px;top:6px;width:30px;height:30px}
  #pack:not(.overview) .imprint{font-size:12px}
  #pack:not(.overview) .face .badge{font-size:12px;top:4px;left:4px;padding:5px 7px}
  #pack:not(.overview) .new{top:31px;left:4px}
@@ -369,9 +360,7 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 #pack .clear-left~.new{top:auto;bottom:36px}
 #pack:not(.overview) .face .clear-left~.badge{top:auto;bottom:12px}
 #pack:not(.overview) .clear-left~.new{top:auto;bottom:51px}
-.tile:has(.clear-right)>.heart,.slot:has(.clear-right)>.heart{margin-top:calc(137.5% - 56px)}
-#pack:not(.overview) .slot:has(.clear-right)>.heart{margin-top:calc(137.5% - 79px)}
-@media(orientation:landscape) and (max-height:540px){
- #pack:not(.overview) .slot:has(.clear-right)>.heart{margin-top:calc(44vh - 49px)}
-}
+.tile:has(.clear-right)>.heart{margin-top:calc(137.5% - 56px)}
+.card-solid:has(.clear-right)>.heart{top:auto!important;bottom:8px}
+#pack:not(.overview) .card-solid:has(.clear-right)>.heart{bottom:16px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

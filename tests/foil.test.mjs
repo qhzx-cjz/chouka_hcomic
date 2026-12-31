@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {foilMesh,foilHome,foilRotation,foilPoint} from '../src/foil-mesh.js';
 import {spinPose,settleSpin} from '../src/foil-control.js';
 import {sealLine,sealGrab,pullSeal} from '../src/seal.js';
+import {cardSwipe} from '../src/card-motion.js';
 
 test('one wrapper width per turn and no horizontal limit',()=>{
   for(const delta of [-6,-1,1,27]){
@@ -21,6 +22,14 @@ test('front/back handedness, thickness at 90°, bounded pitch',()=>{
   assert(foilPoint(face(180),160,0,0).x<0);
   assert(foilPoint(face(90),0,0,14).x-foilPoint(face(90),0,0,-14).x>=27.9);
   assert(Math.abs(spinPose(foilHome,0,999,100).pitch)<35);
+});
+test('an intentional horizontal card swipe is distinct from a tap, scroll or flick',()=>{
+  assert.equal(cardSwipe(8,8,270,1.1),0);
+  assert.equal(cardSwipe(70,160,260),0);
+  assert.equal(cardSwipe(50,1,210),-1);
+  assert.equal(cardSwipe(-80,0,320),1);
+  assert.equal(cardSwipe(-22,0,300,.7),1);
+  assert.equal(cardSwipe(22,0,300,.1),0);
 });
 test('the sealed wrapper meets along the entire serration on both sheets',()=>{
   const m=foilMesh();

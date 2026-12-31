@@ -6,6 +6,8 @@ import { paintScene } from './scenery.js';
 import { createCommunity, canPublish } from './community.js';
 import { prepareCover, editMask } from './mask-editor.js';
 import { wrapperControl } from './foil-control.js';
+import { reversePrint, cardShell, inspectCard, shineGallery, gameTaps } from './card-motion.js';
+import { degrees } from './foil-mesh.js';
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +155,7 @@ function home(){
     <div class="progress"></div>
     <div class="arena">
       <div class="galaxy" aria-hidden="true"><i></i><i></i><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></div>
-      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span><span class="seal-tip" hidden></span></button>
+      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pack-deck" aria-hidden="true">${reversePrint}</span><span class="pouch">${$('#foil').innerHTML}</span><span class="seal-tip" hidden></span></button>
       <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动旋转 <i></i> 横滑封条开包</span>
         <span class="seal-state" hidden></span>
         <button type="button" class="reset-pack" hidden>回正</button></div>
@@ -215,14 +217,24 @@ function navigate(route){
   page=route;query='';status=tier='all';offset=0;historyLimit=6;
   render();window.scrollTo(0,0);
 }
+let detailMotion;
+function clearDetail(){detailMotion?.destroy();detailMotion=null}
+modal.addEventListener('close',clearDetail);
 function show(html,cls=''){
+  clearDetail();
   modal.className=cls;modal.innerHTML=closeButton+html;
   if(!modal.open) modal.showModal();
   modal.scrollTop=0;
 }
 function detail(b){
   if(!b)return;
-  show(`<div class="large ${b.rank}">${cover(b)}${badge(b)}</div><div class="description">
+  show(`<div class="card-scene inspection ${b.rank}"><div class="card-solid">
+    <button type="button" class="turn-card" aria-label="翻转卡片，左右方向键旋转，Home 键回正">
+      <span class="large ${b.rank}">${cover(b)}${badge(b)}</span>${cardShell}
+    </button>
+  </div></div>
+    <div class="inspect-tools"><span>${icon('rotate',17)} 拖动旋转</span><button type="button" class="turn-side">看背面</button></div>
+    <div class="description">
     <small>${kind(b)}　/　${owned(b)?'已收集 × '+owned(b):'未收集'}</small>
     <h2 id="dialogTitle">${esc(b.title)}</h2><p>${esc(b.author||'佚名')}</p>
     ${b.community?`<span class="submission-score">${b.rating?'投稿者评分　★ '+b.rating+' / 5':'投稿者未评分'}</span>`:''}
@@ -236,6 +248,14 @@ function detail(b){
     </div>
     ${b.local?`<button class="danger" data-delete="${b.id}">${original.some(o=>o.id===b.id)?'还原内置版本':'移除这本漫画'}</button>`:''}
   </div>`,'detail');
+  const turnSide=$('.turn-side',modal);
+  detailMotion=inspectCard($('.inspection',modal),{
+    reduce,spin:()=>true,onFlip(back){
+      const text=back?'看正面':'看背面';
+      if(turnSide.textContent!==text)turnSide.textContent=text;
+    }
+  });
+  turnSide.onclick=()=>detailMotion?.flip();
   const feedback=$('.copy-status',modal);
   let reset,request=0;
   $('.copy-actions',modal).onclick=async e=>{
@@ -471,8 +491,11 @@ async function deleteLocal(id){
   modal.close();if(pack.open)pack.close();render();notice('已更新书库');
 }
 
-let opening=false,round=[],cursor=0,allShown=false;
+let opening=false,round=[],cursor=0,allShown=false,freeTurn=false,heldCard,leaving=null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+gameTaps(document);
+shineGallery(main,'.tile .picture,.mini',reduce);
+const stopGallery=shineGallery(pack,'.overview .card-scene',reduce);
 function startPack(quantity){
   if(opening||modal.open)return;
   const {state:next,batch}=draw(activePool(),state,quantity);
@@ -492,6 +515,9 @@ function warmPile(){
   if(next){paintOne(next);requestAnimationFrame(warmPile)}
 }
 function deal(fast){
+  const exiting=!fast&&!pack.open&&$('.unsealed .pack-deck',main);
+  const deck=exiting?exiting.getBoundingClientRect():null;
+  clearHand();
   allShown=fast||round.length===1;
   pack.className=fast?'fast':'';
   pack.innerHTML=`<section class="result">
@@ -499,11 +525,21 @@ function deal(fast){
     <button class="see-all" data-act="all">全部翻开</button></div>
     <div class="pile">${round.map(({id,first},i)=>{
       const b=byId.get(id);
+      const spare=round.length-i-1;
       return `<article class="slot ${b.rank}" style="--order:${i}" hidden>
-        <button class="flip" data-turn="${i}" aria-label="${b.rank} ${esc(b.title)}">
-          <span class="face">${cover(b,i===0)}${badge(b)}${first?'<span class="new">NEW</span>':''}</span>
-          <span class="caption">${esc(b.title)}</span>
-        </button>${likeButton(b)}</article>`;
+        <div class="card-scene">
+          ${spare?'<div class="under-cards" aria-hidden="true">'+reversePrint.repeat(Math.min(2,spare))+'</div>':''}
+          <div class="deal-pivot"><div class="card-solid">
+            <button class="flip" data-turn="${i}" aria-label="${b.rank} ${esc(b.title)}">
+              <span class="face">${cover(b,i===0)}${badge(b)}${first?'<span class="new">NEW</span>':''}</span>
+              ${cardShell}
+            </button>${likeButton(b)}
+          </div></div>
+        </div>
+        <div class="card-meta"><span class="caption">${esc(b.title)}</span>
+          <button class="inspect-switch" data-act="turn" aria-pressed="false">${icon('rotate',18)} <span>旋转查看</span></button>
+        </div>
+      </article>`;
     }).join('')}</div>
     <div class="actions"><button class="btn" data-act="info">${icon('book',18)}查看详情</button>
       <button class="btn primary" data-act="one"></button>
@@ -512,11 +548,44 @@ function deal(fast){
     </div></section>`;
   reveal();
   if(!pack.open)pack.showModal();
+  if(deck&&deck.width)arriveFromWrapper(deck);
   if(!allShown)requestAnimationFrame(warmPile);
   document.body.classList.remove('opening');
   opening=false;
 }
-function reveal(){
+function arriveFromWrapper(deck){
+  const scene=$('.slot:not([hidden]) .card-scene',pack);
+  if(!scene||!scene.animate||reduce.matches)return;
+  // Match the screen-space rectangle of the card stack as it exits the
+  // wrapper, even if the result page has a different responsive layout.
+  const box=scene.getBoundingClientRect();
+  const x=deck.left+deck.width/2-box.left-box.width/2;
+  const y=deck.top+deck.height/2-box.top-box.height/2;
+  const scale=deck.width/(box.width+box.height*Math.sin(2*degrees));
+  scene.animate([
+    {transform:'translate('+x+'px,'+y+'px) scale('+scale+') rotate(2deg)'},
+    {transform:'translate(0,0) scale(1) rotate(0)'}
+  ],{duration:340,easing:'cubic-bezier(.21,.65,.24,1)'});
+  for(const item of $$('.actions,.counter,.slot:not([hidden]) .card-meta',pack)){
+    item.animate([{opacity:0},{opacity:1}],{duration:210,delay:135,fill:'backwards'});
+  }
+}
+function clearHand(){
+  if(leaving){clearTimeout(leaving.timer);leaving.node.classList.remove('departing');leaving=null}
+  heldCard?.destroy();heldCard=null;
+  stopGallery();freeTurn=false;
+}
+function switchSpin(enabled){
+  const slot=$('.slot:not([hidden])',pack);
+  const toggle=$('.inspect-switch',slot);
+  freeTurn=enabled;
+  toggle.setAttribute('aria-pressed',String(enabled));
+  $('span',toggle).textContent=enabled?'退出旋转':'旋转查看';
+  $('.card-scene',slot).classList.toggle('manual',enabled);
+  heldCard?.reset();
+}
+function reveal(step=1){
+  clearHand();
   const total=round.length;
   pack.classList.toggle('overview',allShown&&total>1);
   pack.classList.toggle('complete',allShown);
@@ -524,35 +593,40 @@ function reveal(){
   if(!allShown)$('[data-act="one"]',pack).innerHTML=(cursor===total-1?'查看全部':'下一张')+icon('right',18);
   $$('.slot',pack).forEach((slot,i)=>{
     slot.hidden=!allShown&&cursor!==i;
-    if(!slot.hidden){$('.flip',slot).classList.add('up');paint(slot)}
+    if(!slot.hidden){
+      $('.flip',slot).classList.add('up');paint(slot);
+      $('.card-scene',slot).classList.remove('manual');
+    }
   });
+  if(!pack.classList.contains('overview')){
+    const scene=$('.slot:not([hidden]) .card-scene',pack);
+    scene.style.setProperty('--from',step<0?'-1':'1');
+    heldCard=inspectCard(scene,{
+      reduce,spin:()=>freeTurn,
+      canStep:n=>!allShown&&!leaving&&(n>0||cursor>0),
+      onStep:n=>nextCard(n)
+    });
+    switchSpin(false);
+  }
   pack.scrollTop=0;
 }
-function nextCard(){
-  if(allShown)return;
-  if(cursor<round.length-1)cursor++;
-  else allShown=true;
-  reveal();
+function nextCard(step=1){
+  if(allShown||leaving||(step<0&&!cursor))return;
+  const finish=()=>{
+    if(!pack.open)return;
+    if(cursor+step>=round.length)allShown=true;
+    else cursor+=step;
+    reveal(step);
+  };
+  if(reduce.matches||state.quick)return finish();
+  const node=$('.slot:not([hidden]) .card-scene',pack);
+  node.style.setProperty('--to',String(-step));
+  node.classList.add('departing');
+  leaving={node,timer:setTimeout(finish,180)};
 }
-let dragFrom,ignoreNextTap=0;
-pack.onpointerdown=e=>{
-  ignoreNextTap=0;
-  if(!e.isPrimary||allShown||!e.target.closest('.flip'))return;
-  dragFrom={x:e.clientX,y:e.clientY};
-  e.target.closest('.flip').setPointerCapture(e.pointerId);
-};
-pack.onpointercancel=()=>{dragFrom=null};
-pack.onpointerup=e=>{
-  if(!dragFrom||!e.isPrimary)return;
-  const {x,y}=dragFrom;dragFrom=null;
-  const dx=e.clientX-x;
-  if(Math.abs(dx)<38||Math.abs(dx)<Math.abs(e.clientY-y))return;
-  ignoreNextTap=performance.now()+400;
-  if(dx>0){if(cursor){cursor--;reveal()}}else nextCard();
-};
 pack.onclose=()=>{
   wrapper?.reset();
-  dragFrom=null;round=[];pack.replaceChildren();
+  clearHand();round=[];pack.replaceChildren();
   if(deferredList){submissions=deferredList;deferredList=null;reloadBooks()}
   if(page==='home')updateProgress();else render();
 };
@@ -579,7 +653,6 @@ document.addEventListener('click',async e=>{
     }
     if(d.step){offset+=Number(d.step)*perPage;filterBooks();window.scrollTo(0,0);return}
     if(d.turn!==undefined){
-      if(performance.now()<ignoreNextTap)return;
       if(allShown)return detail(byId.get(round[+d.turn].id));
       return nextCard();
     }
@@ -598,6 +671,7 @@ document.addEventListener('click',async e=>{
       case 'return':
       case 'back':pack.close();break;
       case 'info':detail(byId.get(round[cursor].id));break;
+      case 'turn':if(!leaving)switchSpin(!freeTurn);break;
       case 'all':allShown=true;reveal();break;
       case 'one':nextCard();break;
     }

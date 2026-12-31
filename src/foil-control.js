@@ -164,7 +164,7 @@ export function wrapperControl(button,open,reduce){
   listen(button,'contextmenu',e=>e.preventDefault());
   listen(button,'pointerleave',()=>{if(!locked&&!current&&!progress)ease(base)});
   listen(button,'click',e=>{
-    if(e.detail>0&&suppress){e.preventDefault();e.stopPropagation();suppress=false}
+    if(suppress&&(e.detail>0||!e.isTrusted)){e.preventDefault();e.stopPropagation();suppress=false}
   },{capture:true});
   listen(button,'keydown',e=>{
     if(locked||current)return;

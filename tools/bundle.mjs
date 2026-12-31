@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
 const modules = ['csv','game','icons','scenery','store','mask-editor','community',
-  'foil-mesh','foil-software','foil-renderer','seal','foil-control','main'];
+  'foil-mesh','foil-software','foil-renderer','seal','foil-control','card-motion','main'];
 export function bundle(data) {
   const js = modules.map(name => read('src/'+name+'.js')
     .replace(/^import .*;[\r\n]+/gm,'').replace(/^export /gm,'')).join('\n');
@@ -16,9 +16,12 @@ export function bundle(data) {
   const foil = read('src/pack.svg').replaceAll('<!--TEETH-->','l4-5 4 5'.repeat(40)).replaceAll('<!--GLYPHS-->',glyph);
   const reverse = read('src/pack-back.svg').replace('<!--FOIL-DEFS-->',foil.match(/<defs>[\s\S]*?<\/defs>/)[0])
     .replace('<!--GLYPHS-->',glyph);
+  const cat=foil.match(/<!--CAT-START-->([\s\S]*?)<!--CAT-END-->/)[1];
+  const card=read('src/card-back.svg').replace('<!--CAT-->',cat).replaceAll('<!--GLYPHS-->',glyph);
   return read('src/template.html').replace('<!--LOGO-->',logo).replace('<!--WRAPPER-->',foil)
     .replace('<!--REVERSE-->',reverse)
-    .replace('/*STYLE*/',()=>read('src/style.css'))
+    .replace('<!--CARD-BACK-->',card)
+    .replace('/*STYLE*/',()=>read('src/style.css')+'\n'+read('src/card.css'))
     .replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
     .replace('/*CODE*/',()=>js);
 }

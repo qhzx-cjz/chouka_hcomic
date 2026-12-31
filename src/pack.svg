@@ -49,7 +49,7 @@
  <ellipse cx="160" cy="239" rx="167" ry="43" fill="none" stroke="url(#holo)" stroke-width="4" transform="rotate(-29 160 239)"/>
  <g fill="url(#holo)"><use href="#flair" x="52" y="144"/><use href="#flair" x="280" y="267"/><use href="#flair" x="66" y="331"/>
  <path d="M88 117h6v6h-6zM280 198h6v6h-6zM36 205h6v6h-6zM36 308h5v5h-5zM247 335h7v7h-7zM205 135h6v6h-6z"/></g>
- <!-- A white pixel cat holding an open comic book. -->
+ <!--CAT-START-->
  <g transform="translate(60 129) scale(5)" shape-rendering="crispEdges">
   <path fill="#211545" d="M5 18V5h2V3h3v2h2v2h2v2h12V7h2V5h2V3h3v2h2v13h2v9h-2v3h-2v5H7v-5H5v-3H3v-9z"/>
   <path fill="#fffff0" d="M7 19V5h2v2h2v2h2v2h14V9h2V7h2V5h2v14h2v7h-2v3H7v-3H5v-7z"/>
@@ -65,6 +65,7 @@
   <path fill="#231641" d="M3 31h6v2h1v4H8v1H3v-1H1v-4h2zm28 0h6v2h2v4h-2v1h-5v-1h-2v-4h1z"/>
   <path fill="#fffeeb" d="M4 33h4v3H3v-2h1zm28 0h4v1h1v2h-5z"/>
  </g>
+ <!--CAT-END-->
  <path fill="#ff72a8" stroke="#231444" stroke-width="3" d="M143 133v-12h6v-5h8v5h5v-5h9v5h5v12h-6v5h-5v5h-11v-5h-6v-5z"/>
  <g fill="#ffdf7e"><use href="#flair" x="249" y="156"/><use href="#flair" x="45" y="266"/></g>
  <g transform="translate(48 56) scale(1.01)" color="#231448"><!--GLYPHS--></g>

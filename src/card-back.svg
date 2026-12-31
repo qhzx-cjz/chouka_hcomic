@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="print-dies" width="0" height="0" aria-hidden="true">
+<defs>
+  <linearGradient id="cb-night" x2=".76" y2="1">
+    <stop stop-color="#22154e"/><stop offset=".35" stop-color="#5044bb"/>
+    <stop offset=".62" stop-color="#332891"/><stop offset="1" stop-color="#190e43"/>
+  </linearGradient>
+  <linearGradient id="cb-metal" x1=".13" y1=".07" x2=".8" y2="1">
+    <stop stop-color="#a9e5ff"/><stop offset=".16" stop-color="#fff7c9"/>
+    <stop offset=".38" stop-color="#b787ed"/><stop offset=".54" stop-color="#ffaedf"/>
+    <stop offset=".76" stop-color="#ffe9a4"/><stop offset=".86" stop-color="#d9f5ff"/><stop offset="1" stop-color="#9f8cf9"/>
+  </linearGradient>
+  <linearGradient id="cb-star" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fbccff"/><stop offset=".5" stop-color="#ff769b"/><stop offset="1" stop-color="#bf65ff"/>
+  </linearGradient>
+  <pattern id="cb-print" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <path d="M.5 13V.5H13" fill="none" stroke="#b9b2ff" stroke-width=".6"/>
+    <circle cx=".5" cy=".5" r="1.4" fill="#d8cdff"/>
+  </pattern>
+  <path id="cb-flare" d="m0-17 4 13 11 4-11 4-4 13-4-13-11-4 11-4z"/>
+  <g id="cb-corner">
+    <g fill="none" stroke="url(#cb-metal)">
+      <path d="M16 112V23q0-7 7-7h82M28 92V51l23-23h34" stroke-width="2.5"/>
+      <path d="M22 91V53l31-31h50M36 147v-36l-8-8V94"/>
+    </g>
+    <path fill="url(#cb-metal)" d="M23 23h14L23 37zM12 132l4-16 4 16-4 16z"/>
+    <use href="#cb-flare" transform="translate(57 57) scale(.93)" fill="url(#cb-metal)"/>
+    <path d="M49 79h5v5h-5zm22-29h4v4h-4z" fill="#f59eca"/>
+  </g>
+  <g id="cb-frame">
+    <use href="#cb-corner"/>
+    <use href="#cb-corner" transform="translate(320 0) scale(-1 1)"/>
+    <path d="M83 16h36l17 8h48l17-8h36m-122 4 25 10h40l25-10" stroke="url(#cb-metal)" fill="none" stroke-width="1.6"/>
+    <path d="M155 14h10l-5 5z" fill="#f4d095"/>
+  </g>
+  <symbol id="card-print" viewBox="0 0 320 440">
+    <rect x="0" y="0" width="320" height="440" rx="18" fill="url(#cb-metal)"/>
+    <rect x="5" y="5" width="310" height="430" rx="14" fill="url(#cb-night)"/>
+    <rect x="8" y="8" width="304" height="424" rx="13" fill="url(#cb-print)" opacity=".24"/>
+    <path d="m160 47 146 173-146 173L14 220z" fill="#302374" stroke="url(#cb-metal)" stroke-width="2"/>
+    <path d="m160 60 134 160-134 160L26 220z" fill="#6446d2" opacity=".6" stroke="#e5d7ff" stroke-dasharray="2 6" stroke-width="2"/>
+    <circle cx="160" cy="220" r="113" fill="#2a2066" stroke="url(#cb-metal)" stroke-width="2"/>
+    <circle cx="160" cy="220" r="105" fill="#4935aa" stroke="#a497f0" stroke-width="6" stroke-dasharray="1 7"/>
+    <circle cx="160" cy="220" r="95" fill="url(#cb-night)" stroke="#8772ed"/>
+    <ellipse cx="160" cy="220" rx="147" ry="44" fill="none" stroke="url(#cb-metal)" stroke-width="2.6" transform="rotate(-28 160 220)"/>
+    <g fill="#fbe0aa">
+      <use href="#cb-flare" x="91" y="185"/><use href="#cb-flare" x="231" y="255"/>
+      <use href="#cb-flare" transform="translate(215 165) scale(.65)"/>
+      <use href="#cb-flare" transform="translate(91 263) scale(.55)"/>
+    </g>
+    <g transform="translate(62 77) scale(.61)"><!--CAT--></g>
+    <path fill="url(#cb-star)" stroke="#281558" stroke-width="2" d="M145 159v-12h5v-4h7v5h6v-5h7v4h5v12h-5v5h-5v5h-10v-5h-5v-5z"/>
+    <use href="#cb-frame"/><use href="#cb-frame" transform="translate(320 440) rotate(180)"/>
+    <g transform="translate(87 46) scale(.65)" color="#281559"><!--GLYPHS--></g>
+    <g transform="translate(87 43) scale(.65)" color="#fff5dd"><!--GLYPHS--></g>
+    <g fill="#e6dbff" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900">
+      <text x="162" y="382" font-size="15" letter-spacing="4">SERIES 01</text>
+    </g>
+    <g fill="url(#cb-metal)">
+      <use href="#cb-flare" transform="translate(160 97) scale(.53)"/>
+      <use href="#cb-flare" transform="translate(160 346) scale(.56)"/>
+      <use href="#cb-flare" x="30" y="220"/><use href="#cb-flare" x="290" y="220"/>
+    </g>
+  </symbol>
+</defs>
+</svg>

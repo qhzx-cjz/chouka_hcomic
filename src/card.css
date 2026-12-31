@@ -1,0 +1,152 @@
+/* A physical card has a stationary hit area, a deal pivot, a movable solid,
+   and two opaque prints separated by the four narrow, laminated edges. */
+.print-dies{position:absolute;pointer-events:none}
+.pack-deck{visibility:hidden;position:absolute;top:13%;left:9%;width:82%;aspect-ratio:8/11;pointer-events:none;z-index:-1}
+.pack-deck svg,.card-back svg,.under-cards svg{width:100%;height:100%;display:block}
+.pack-deck svg{border-radius:6%;box-shadow:0 3px #eee3fc,0 5px #77659f,0 7px #fff,0 10px #ada0db,0 13px 21px #2a214633}
+.opening #packet.unsealed .pack-deck{visibility:visible;animation:draw-stack .32s ease-out both}
+.opening #packet.unsealed .foil-scene,.opening #packet.unsealed:not(.printed) .pouch{animation:shed .31s cubic-bezier(.38,.16,.78,.91) forwards}
+.opening #packet.unsealed:before{opacity:0}
+.opening :is(.controls,.progress,.top,nav){opacity:0;transition:opacity .16s ease}
+@keyframes shed{
+  from{translate:0 0;rotate:0deg}
+  72%{opacity:1}
+  to{translate:0 91%;rotate:-7deg;opacity:0}
+}
+@keyframes draw-stack{
+  from{transform:perspective(900px) translate3d(0,3%,-30px) rotateY(12deg) rotateZ(-4deg)}
+  to{transform:perspective(900px) translate3d(0,-6%,62px) rotateY(-3deg) rotateZ(2deg)}
+}
+
+#pack{overflow-x:hidden}
+.card-scene{
+  --radius:18px;--gauge:1.8px;--lit:0;--shine-x:50%;--shine-y:50%;--metal:.46;
+  display:block;position:relative;width:100%;aspect-ratio:8/11;perspective:1100px;
+  touch-action:pan-y;isolation:isolate;-webkit-touch-callout:none;user-select:none
+}
+.card-scene:before{
+  content:"";position:absolute;inset:3% 2% -2%;border-radius:var(--radius);
+  background:#17133816;box-shadow:0 10px 25px #2819482c;pointer-events:none;transform:translateZ(-26px)
+}
+.card-scene.inspection:before,.overview .card-scene:before{display:none}
+.deal-pivot,.card-solid,.card-solid>.flip,.turn-card{
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  transform-style:preserve-3d;touch-action:pan-y;border-radius:var(--radius)
+}
+.deal-pivot{pointer-events:none}
+.card-solid{
+  pointer-events:auto;
+  transform:translate3d(var(--shift,0px),var(--rise,0px),0) rotateZ(var(--cant,0deg)) rotateX(var(--nod,0deg)) rotateY(var(--turn,0deg));
+  transition:transform .24s cubic-bezier(.23,.77,.19,1)
+}
+.scrubbing .card-solid{transition:none}
+.inspection .card-solid,.manual .card-solid{transition-duration:.42s}
+.inspection.scrubbing .card-solid,.manual.scrubbing .card-solid{transition:none}
+.manual .flip,.turn-card{cursor:grab}
+.scrubbing .flip,.scrubbing .turn-card{cursor:grabbing}
+.card-scene.reversed .heart{pointer-events:none}
+.card-solid>.heart{
+  transform:translateZ(calc(var(--gauge) + 1px));backface-visibility:hidden;-webkit-backface-visibility:hidden
+}
+.card-back,.card-solid .face,.card-solid .large{
+  display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:var(--radius);
+  transform:translateZ(var(--gauge));backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 3px 12px #25133b22;overflow:hidden
+}
+.card-solid .face,.card-solid .large{
+  border-color:transparent;outline:1.5px solid var(--trim);outline-offset:-1px;
+  background:linear-gradient(#fcfaff,#fcfaff) padding-box,
+   linear-gradient(127deg,var(--trim),#fff 16%,var(--trim) 35%,#fffef1 49%,var(--trim) 65%,#fff 80%,var(--trim)) border-box
+}
+.card-back{
+  background:#31236b;transform:rotateY(180deg) translateZ(var(--gauge));pointer-events:none;
+  outline:1px solid #ded4ff;outline-offset:-1px
+}
+.card-edge{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;
+  background:linear-gradient(90deg,var(--trim),#fff 23%,#b7a8d4 49%,#fff 68%,#8978b2)}
+.edge-left,.edge-right{width:calc(2 * var(--gauge));top:var(--radius);bottom:var(--radius)}
+.edge-left{left:calc(0px - var(--gauge));transform:rotateY(-90deg)}
+.edge-right{right:calc(0px - var(--gauge));transform:rotateY(90deg)}
+.edge-top,.edge-bottom{
+  height:calc(2 * var(--gauge));left:var(--radius);right:var(--radius);
+  background:linear-gradient(var(--trim),white,#8683b7)
+}
+.edge-top{top:calc(0px - var(--gauge));transform:rotateX(90deg)}
+.edge-bottom{bottom:calc(0px - var(--gauge));transform:rotateX(-90deg)}
+.under-cards{position:absolute;inset:0;pointer-events:none;transform:translateZ(-22px)}
+.under-cards svg{position:absolute;inset:0;border-radius:var(--radius);
+  box-shadow:0 1px 0 #f4ebff,0 3px 1px #9b8bbb,0 4px 6px #26194542;
+  transform:translate(1.6%,2.4%) rotate(2.5deg)}
+.under-cards svg+svg{transform:translate(-1.8%,1.4%) rotate(-2deg)}
+.overview .under-cards,.overview .inspect-switch{display:none}
+.overview .card-scene{--radius:12px;--gauge:1.1px;perspective:760px}
+.card-meta{text-align:center;min-width:0}
+.overview .card-meta{text-align:left}
+.inspect-switch,.inspect-tools,.inspect-tools span,.turn-side{align-items:center;justify-content:center;gap:6px}
+.inspect-switch{
+  display:inline-flex;margin:8px auto 0;min-height:36px;padding:3px 12px;
+  color:var(--violet);font-size:13px;font-weight:650;border-radius:20px;border:1px solid #d6cdf6;background:#fffdf9
+}
+.inspect-switch[aria-pressed=true]{background:var(--soft);border-color:var(--violet)}
+.inspection{margin:auto;--radius:14px;--gauge:1.6px;width:min(80%,260px,33vh);width:min(80%,260px,33dvh)}
+.inspect-tools{display:flex;font-size:13px;color:var(--muted);margin:9px auto -10px}
+.inspect-tools span,.turn-side{display:inline-flex}
+.turn-side{min-height:34px;padding:0 6px;font-weight:700;color:var(--violet)}
+#modal .inspection .turn-card{padding:0}
+@media(max-height:710px){.inspection{width:min(80%,26dvh)}}
+@media(orientation:landscape) and (max-height:540px){
+  .card-scene{--radius:12px}
+  #pack:not(.overview) .card-solid:has(.clear-right)>.heart{bottom:6px}
+  .inspect-switch{margin-top:14px}
+}
+
+/* The coating stays on the printed surface. It never swaps out the cover. */
+.SR .card-scene,.inspection.SR{--metal:.65}
+.SSR .card-scene,.inspection.SSR{--metal:.86}
+.UR .card-scene,.inspection.UR{--metal:1}
+.card-back:after,.card-solid .face:after,.card-solid .large:after,
+.picture:after,.mini:after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(ellipse at var(--shine-x,50%) var(--shine-y,50%),#fff9 0%,#fff2 21%,transparent 51%),
+    linear-gradient(115deg,transparent 29%,#69d9ff33 40%,#ffdb8580 47%,#fff9 50%,#ff8eca55 54%,#6dfdfb44 59%,transparent 69%)
+      var(--shine-x,50%) var(--shine-y,50%) / 290% 240%;
+  mix-blend-mode:screen;opacity:calc(var(--lit,0) * var(--metal,.42) * .69);
+  transition:opacity .2s
+}
+.card-back:after{background-position:calc(100% - var(--shine-x)) var(--shine-y)}
+.scrubbing .face:after,.scrubbing .large:after,.scrubbing .card-back:after{transition:none}
+.card-solid .face:before,.card-solid .large:before{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #fff7,inset 0 0 6px #180e4324;pointer-events:none
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .picture,.mini{transition:transform .22s cubic-bezier(.2,.76,.22,1),box-shadow .2s;
+    transform:perspective(780px) rotateX(var(--nod,0deg)) rotateY(var(--turn,0deg))}
+  .picture:hover,.mini:hover{box-shadow:0 5px 13px #27204b3d,0 1px 1px #a395e1}
+}
+@media(prefers-reduced-motion:no-preference){
+  #pack:not(.fast,.overview) .slot:not([hidden]) .deal-pivot{
+    animation:turn-up .62s cubic-bezier(.24,.63,.28,1) both
+  }
+  #pack.overview:not(.fast) .deal-pivot{animation:lay-down .48s calc(36ms * var(--order)) ease-out both}
+  .card-scene.departing .card-solid{
+    transition:transform .18s ease-in;pointer-events:none;
+    transform:translate3d(calc(var(--to) * 136%),-10%,52px) rotateY(calc(var(--to) * -58deg)) rotateZ(calc(var(--to) * 13deg))
+  }
+  .departing .deal-pivot{animation:none!important}
+  @keyframes turn-up{
+    0%{transform:translate3d(0,4%,-38px) rotateY(calc(var(--from) * -177deg)) rotateZ(-3deg)}
+    15%{transform:translate3d(0,1%,14px) rotateY(calc(var(--from) * -163deg))}
+    70%{transform:translate3d(0,-2%,38px) rotateY(calc(var(--from) * 9deg)) rotateX(4deg)}
+    100%{transform:translate3d(0,0,0) rotateY(0deg) rotateX(0deg)}
+  }
+  @keyframes lay-down{
+    from{transform:translateY(8%) translateZ(-48px) rotateY(-179deg)}
+    to{transform:translateY(0) translateZ(0) rotateY(0)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .card-solid{transition:none}
+  .card-back:after,.card-solid .face:after,.card-solid .large:after,.picture:after,.mini:after{display:none}
+}
