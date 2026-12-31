@@ -1,4 +1,4 @@
-import { foilView,limit } from './foil-mesh.js';
+import { foilView } from './foil-mesh.js';
 
 // A small CPU rasterizer shares the *same* vertex buffer, depth, camera and
 // peel with WebGL. Used when GPU contexts are unavailable or have been lost.

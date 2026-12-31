@@ -142,6 +142,29 @@ function foilGpu(canvas,mesh,images){
 // There is only one wrapper in the game. Retain its graphics context across
 // tab changes, but suspend drawing and observation when home is not visible.
 let foilStage;
+function makeStage(images,software){
+  const mesh=foilMesh();
+  let renderer,canvas=document.createElement('canvas');
+  if(!software){
+    try{renderer=foilGpu(canvas,mesh,images)}
+    catch{canvas=document.createElement('canvas')}
+  }
+  if(!renderer)renderer=foilSoftware(canvas,mesh,images);
+  canvas.className='foil-scene';canvas.setAttribute('aria-hidden','true');
+  canvas.style.width=foilView.width/320*100+'%';
+  canvas.style.height=foilView.height/468*100+'%';
+  const stage={mesh,renderer,canvas,onLoss:null};
+  if(renderer.name==='webgl')canvas.addEventListener('webglcontextlost',()=>{
+    // The browser need not restore this context. Drop it, retaining the
+    // caller's current pose and exact seam state on the new software canvas.
+    if(foilStage!==stage)return;
+    canvas.remove();
+    foilStage=null;
+    stage.onLoss?.();
+    stage.onLoss=null;
+  },{once:true});
+  return stage;
+}
 export function mountFoil(button){
   let attached=true,ready=false,pose=foilRotation({yaw:0,pitch:0,roll:0});
   let tear=[0,1,1,0],previous=null,scale=1;
@@ -168,26 +191,10 @@ export function mountFoil(button){
   }
   function attach(images,software=false){
     if(!attached)return;
-    if(!foilStage||software){
-      const mesh=foilStage?.mesh||foilMesh();
-      let renderer,canvas=document.createElement('canvas');
-      if(!software){
-        try{renderer=foilGpu(canvas,mesh,images)}
-        catch{canvas=document.createElement('canvas')}
-      }
-      if(!renderer)renderer=foilSoftware(canvas,mesh,images);
-      canvas.className='foil-scene';canvas.setAttribute('aria-hidden','true');
-      canvas.style.width=foilView.width/320*100+'%';
-      canvas.style.height=foilView.height/468*100+'%';
-      foilStage={mesh,renderer,canvas};
-    }
-    const stage=foilStage;
-    stage.canvas.onwebglcontextlost=e=>{
-      e.preventDefault();
-      stage.canvas.remove();
-      stage.canvas.onwebglcontextlost=null;
+    foilStage??=makeStage(images,software);
+    foilStage.onLoss=()=>{
+      ready=false;
       button.classList.remove('printed');
-      foilStage=null;
       if(attached)attach(images,true);
     };
     ready=true;resize();
@@ -208,9 +215,8 @@ export function mountFoil(button){
     destroy(){
       attached=false;watcher?.disconnect();window.removeEventListener('resize',resize);
       if(ready&&foilStage){
-        const stage=foilStage;
-        stage.canvas.remove();
-        stage.canvas.onwebglcontextlost=()=>{if(foilStage===stage)foilStage=null};
+        foilStage.onLoss=null;
+        foilStage.canvas.remove();
       }
     }
   };

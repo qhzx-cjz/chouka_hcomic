@@ -1,6 +1,6 @@
 // Wrapper coordinates are the SVG's print units. +Y is down, +Z faces the viewer.
 // A shared camera keeps the tear hit region registered with both printed faces.
-export const foilView={width:552,height:700,lens:1100};
+export const foilView={width:700,height:854,lens:1100};
 export const foilHome={yaw:-14,pitch:-6,roll:-5};
 export const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const degrees=Math.PI/180;

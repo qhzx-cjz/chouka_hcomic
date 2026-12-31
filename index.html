@@ -384,11 +384,13 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 .opening #packet.unsealed .pack-deck{visibility:visible;animation:draw-stack .32s ease-out both}
 .opening #packet.unsealed .foil-scene,.opening #packet.unsealed:not(.printed) .pouch{animation:shed .31s cubic-bezier(.38,.16,.78,.91) forwards}
 .opening #packet.unsealed:before{opacity:0}
+.at-home.opening{overflow:clip}
+.at-home.opening #main{overflow:visible}
 .opening :is(.controls,.progress,.top,nav){opacity:0;transition:opacity .16s ease}
 @keyframes shed{
   from{translate:0 0;rotate:0deg}
   72%{opacity:1}
-  to{translate:0 91%;rotate:-7deg;opacity:0}
+  to{translate:0 80%;rotate:-7deg;opacity:0}
 }
 @keyframes draw-stack{
   from{transform:perspective(900px) translate3d(0,3%,-30px) rotateY(12deg) rotateZ(-4deg)}
@@ -406,6 +408,14 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
   background:#17133816;box-shadow:0 10px 25px #2819482c;pointer-events:none;transform:translateZ(-26px)
 }
 .card-scene.inspection:before,.overview .card-scene:before{display:none}
+#pack:not(.overview) .slot:before{
+  content:"";position:absolute;pointer-events:none;top:-18%;left:-30%;width:160%;aspect-ratio:1;
+  background:radial-gradient(closest-side,var(--trim),transparent);opacity:.42
+}
+#pack:not(.overview) .slot.R:before{opacity:.2}
+#pack:not(.overview) .slot.UR:before{
+  background:radial-gradient(closest-side,#fff1c3 25%,#ffc25a88 65%,transparent 100%);opacity:.85
+}
 .deal-pivot,.card-solid,.card-solid>.flip,.turn-card{
   display:block;position:absolute;inset:0;width:100%;height:100%;
   transform-style:preserve-3d;touch-action:pan-y;border-radius:var(--radius)
@@ -420,8 +430,9 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 .inspection .card-solid,.manual .card-solid{transition-duration:.42s}
 .inspection.scrubbing .card-solid,.manual.scrubbing .card-solid{transition:none}
 .manual .flip,.turn-card{cursor:grab}
+.manual,.inspection{touch-action:none}
 .scrubbing .flip,.scrubbing .turn-card{cursor:grabbing}
-.card-scene.reversed .heart{pointer-events:none}
+.card-scene.reversed .heart{visibility:hidden;pointer-events:none}
 .card-solid>.heart{
   transform:translateZ(calc(var(--gauge) + 1px));backface-visibility:hidden;-webkit-backface-visibility:hidden
 }
@@ -458,6 +469,9 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 .overview .under-cards,.overview .inspect-switch{display:none}
 .overview .card-scene{--radius:12px;--gauge:1.1px;perspective:760px}
 .card-meta{text-align:center;min-width:0}
+.card-meta .caption{text-align:inherit;width:calc(100% - 2px)}
+#pack:not(.overview) .card-meta .caption{width:calc(100% + 24px)}
+#pack:not(.overview) .caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .overview .card-meta{text-align:left}
 .inspect-switch,.inspect-tools,.inspect-tools span,.turn-side{align-items:center;justify-content:center;gap:6px}
 .inspect-switch{
@@ -471,10 +485,23 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 .turn-side{min-height:34px;padding:0 6px;font-weight:700;color:var(--violet)}
 #modal .inspection .turn-card{padding:0}
 @media(max-height:710px){.inspection{width:min(80%,26dvh)}}
+@media(max-height:640px) and (orientation:portrait){
+  #pack:not(.overview) .slot{width:min(74vw,34dvh)}
+  #pack:not(.overview) .caption{font-size:15px;line-height:1.32;margin:19px -14px 0}
+  .inspect-switch{margin-top:6px;min-height:34px}
+  #modal.detail{padding:14px 16px;max-height:96dvh}
+  #modal.detail .description{margin-top:9px}
+  #modal.detail .description h2{font-size:16px;margin:4px 0}
+  #modal.detail .description p{margin:4px 0}
+  #modal.detail .description .line{margin:6px 0 9px}
+  .inspection{width:min(78%,25dvh)}
+  .inspect-tools{margin-top:4px;margin-bottom:-6px}
+}
 @media(orientation:landscape) and (max-height:540px){
   .card-scene{--radius:12px}
   #pack:not(.overview) .card-solid:has(.clear-right)>.heart{bottom:6px}
   .inspect-switch{margin-top:14px}
+  #pack:not(.overview) .card-meta .caption{width:100%}
 }
 
 /* The coating stays on the printed surface. It never swaps out the cover. */
@@ -505,6 +532,21 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
 @media(prefers-reduced-motion:no-preference){
   #pack:not(.fast,.overview) .slot:not([hidden]) .deal-pivot{
     animation:turn-up .62s cubic-bezier(.24,.63,.28,1) both
+  }
+  #pack:not(.fast,.overview) .slot:not([hidden]) .face:after{
+    animation:foil-light .61s .22s cubic-bezier(.28,.6,.38,1)
+  }
+  #pack:not(.fast,.overview) .slot:not(.R,[hidden]):after{
+    content:"";position:absolute;width:144%;height:100%;left:-22%;top:-5%;pointer-events:none;
+    background:repeating-conic-gradient(from -6deg,transparent 0deg 12deg,var(--trim) 12.5deg 13deg,transparent 13.5deg 30deg);
+    mask-image:radial-gradient(closest-side,transparent 51%,black 69%,transparent 100%);
+    animation:glint-rays .64s .22s ease-out both
+  }
+  @keyframes glint-rays{0%{opacity:0;scale:.72}24%{opacity:.62}100%{opacity:0;scale:1.28}}
+  @keyframes foil-light{
+    from{opacity:0;background-position:160% 50%}
+    34%{opacity:calc(.65 * var(--metal))}
+    to{opacity:0;background-position:-60% 50%}
   }
   #pack.overview:not(.fast) .deal-pivot{animation:lay-down .48s calc(36ms * var(--order)) ease-out both}
   .card-scene.departing .card-solid{
@@ -1742,7 +1784,7 @@ function createCommunity(onChange){
 
 // Wrapper coordinates are the SVG's print units. +Y is down, +Z faces the viewer.
 // A shared camera keeps the tear hit region registered with both printed faces.
-const foilView={width:552,height:700,lens:1100};
+const foilView={width:700,height:854,lens:1100};
 const foilHome={yaw:-14,pitch:-6,roll:-5};
 const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 const degrees=Math.PI/180;
@@ -2101,6 +2143,29 @@ function foilGpu(canvas,mesh,images){
 // There is only one wrapper in the game. Retain its graphics context across
 // tab changes, but suspend drawing and observation when home is not visible.
 let foilStage;
+function makeStage(images,software){
+  const mesh=foilMesh();
+  let renderer,canvas=document.createElement('canvas');
+  if(!software){
+    try{renderer=foilGpu(canvas,mesh,images)}
+    catch{canvas=document.createElement('canvas')}
+  }
+  if(!renderer)renderer=foilSoftware(canvas,mesh,images);
+  canvas.className='foil-scene';canvas.setAttribute('aria-hidden','true');
+  canvas.style.width=foilView.width/320*100+'%';
+  canvas.style.height=foilView.height/468*100+'%';
+  const stage={mesh,renderer,canvas,onLoss:null};
+  if(renderer.name==='webgl')canvas.addEventListener('webglcontextlost',()=>{
+    // The browser need not restore this context. Drop it, retaining the
+    // caller's current pose and exact seam state on the new software canvas.
+    if(foilStage!==stage)return;
+    canvas.remove();
+    foilStage=null;
+    stage.onLoss?.();
+    stage.onLoss=null;
+  },{once:true});
+  return stage;
+}
 function mountFoil(button){
   let attached=true,ready=false,pose=foilRotation({yaw:0,pitch:0,roll:0});
   let tear=[0,1,1,0],previous=null,scale=1;
@@ -2127,26 +2192,10 @@ function mountFoil(button){
   }
   function attach(images,software=false){
     if(!attached)return;
-    if(!foilStage||software){
-      const mesh=foilStage?.mesh||foilMesh();
-      let renderer,canvas=document.createElement('canvas');
-      if(!software){
-        try{renderer=foilGpu(canvas,mesh,images)}
-        catch{canvas=document.createElement('canvas')}
-      }
-      if(!renderer)renderer=foilSoftware(canvas,mesh,images);
-      canvas.className='foil-scene';canvas.setAttribute('aria-hidden','true');
-      canvas.style.width=foilView.width/320*100+'%';
-      canvas.style.height=foilView.height/468*100+'%';
-      foilStage={mesh,renderer,canvas};
-    }
-    const stage=foilStage;
-    stage.canvas.onwebglcontextlost=e=>{
-      e.preventDefault();
-      stage.canvas.remove();
-      stage.canvas.onwebglcontextlost=null;
+    foilStage??=makeStage(images,software);
+    foilStage.onLoss=()=>{
+      ready=false;
       button.classList.remove('printed');
-      foilStage=null;
       if(attached)attach(images,true);
     };
     ready=true;resize();
@@ -2167,9 +2216,8 @@ function mountFoil(button){
     destroy(){
       attached=false;watcher?.disconnect();window.removeEventListener('resize',resize);
       if(ready&&foilStage){
-        const stage=foilStage;
-        stage.canvas.remove();
-        stage.canvas.onwebglcontextlost=()=>{if(foilStage===stage)foilStage=null};
+        foilStage.onLoss=null;
+        foilStage.canvas.remove();
       }
     }
   };
@@ -2181,12 +2229,13 @@ function sealLine(pose,rect){
   const m=foilRotation(pose),face=m[8]<0?-1:1;
   const project=x=>{
     const p=foilPoint(m,x,-211,face);
-    return {x:rect.left+rect.width*(.5+p.x/320),y:rect.top+rect.height*(.5+p.y/468)};
+    return {x:rect.left+rect.width*(.5+p.x/320),y:rect.top+rect.height*(.5+p.y/468),
+      w:foilView.lens-p.depth};
   };
   const first=project(-160),last=project(160);
   const dx=last.x-first.x,dy=last.y-first.y;
   const length=Math.hypot(dx,dy)||1;
-  return {first,face,length,ux:dx/length,uy:dy/length,
+  return {first,last,face,length,ux:dx/length,uy:dy/length,
     enabled:length>=rect.width*.47,margin:Math.max(23,rect.height*.073)};
 }
 function sealGrab(line,x,y){
@@ -2201,11 +2250,18 @@ function pullSeal(grab,start,dir,x,y){
   const dx=x-grab.x,dy=y-grab.y;
   const travel=dx*ux+dy*uy;
   const direction=start>0?dir:(travel<0?-1:1);
+  // The near half of an angled wrapper covers more pixels than the far half.
+  // Project the current material coordinate to the screen, add the finger's
+  // displacement, then invert the projection to deform the correct teeth.
+  const {first,last}=grab.line;
+  const w0=direction>0?first.w:last.w,w1=direction>0?last.w:first.w;
+  const projected=start*w1/((1-start)*w0+start*w1);
   const remaining=direction>0?1-grab.along:grab.along;
   // Keep the seam attached up to the pull point. Someone picking up a
   // half-open strip can resume at the tip without pulling beyond the screen.
-  const span=limit(remaining/Math.max(.001,1-start),.5,1);
-  const progress=limit(start+direction*travel/(length*span),0,1);
+  const span=limit(remaining/Math.max(.001,1-projected),.5,1);
+  const t=limit(projected+direction*travel/(length*span),0,1);
+  const progress=t*w0/((1-t)*w1+t*w0);
   return {progress:progress>1-1e-6?1:progress,direction,face,
     pull:limit((dy*ux-dx*uy)*face*2/length,-1,1)};
 }
@@ -2468,6 +2524,12 @@ function cardSwipe(dx,dy,width,velocity=0){
     ?(dx<0?1:-1):0;
 }
 
+// Finish on the nearest copy of the other print, even after several turns.
+function oppositeCard(yaw){
+  const offset=Math.cos(yaw*degrees)<0?0:180;
+  return offset+360*Math.round((yaw-offset)/360);
+}
+
 // Keep the stationary hit target outside the moving card. Even an edge-on
 // card can be grabbed, and pointer capture survives crossing its outline.
 function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
@@ -2486,7 +2548,7 @@ function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
   }
   function flip(){
     if(drag)return;
-    settle(Math.round(yaw/180)*180+180);
+    settle(oppositeCard(yaw));
   }
   function down(e){
     if(!e.isPrimary||e.button!==0||drag||e.target.closest('.heart'))return;
@@ -2565,7 +2627,7 @@ function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
       swallow=false;
     }
   },{capture:true});
-  return {flip,reset(){settle(0)},destroy(){
+  return {flip,reset(){settle(360*Math.round(yaw/360))},destroy(){
     if(drag)up({pointerId:drag.id},true);
     controller.abort();
     scene.classList.remove('scrubbing','reversed');
@@ -3089,6 +3151,12 @@ function startPack(quantity){
   save();
   const fast=state.quick||reduce.matches;
   if(fast||pack.open)return deal(fast);
+  const first=byId.get(batch[0].id);
+  if(first.cover||first.masked){
+    // Use the existing approved cover URL as soon as the seal starts to move.
+    const preload=new Image();
+    preload.decoding='async';preload.fetchPriority='high';preload.src=coverURL(first);
+  }
   document.body.classList.add('opening');
   if(wrapper)wrapper.unwrap(()=>deal(false));
   else deal(false);
@@ -3096,8 +3164,13 @@ function startPack(quantity){
 // Prepare the rest of the pack in small batches while the first card is onscreen.
 function warmPile(){
   if(!pack.open||allShown)return;
-  const next=$('canvas[data-art]',pack);
-  if(next){paintOne(next);requestAnimationFrame(warmPile)}
+  // Only pre-decode the next two faces. The rest can stay lazy until a
+  // swipe or the overview, which avoids a ten-image burst on mobile.
+  for(const slot of $$('.slot',pack).slice(cursor+1,cursor+3)){
+    const img=$('img[loading="lazy"]',slot),canvas=$('canvas[data-art]',slot);
+    if(img){img.loading='eager';img.decode?.().catch(()=>{})}
+    if(canvas)paintOne(canvas);
+  }
 }
 function deal(fast){
   const exiting=!fast&&!pack.open&&$('.unsealed .pack-deck',main);
@@ -3121,7 +3194,7 @@ function deal(fast){
             </button>${likeButton(b)}
           </div></div>
         </div>
-        <div class="card-meta"><span class="caption">${esc(b.title)}</span>
+        <div class="card-meta"><button class="caption" data-act="caption" tabindex="-1" title="${esc(b.title)}">${esc(b.title)}</button>
           <button class="inspect-switch" data-act="turn" aria-pressed="false">${icon('rotate',18)} <span>旋转查看</span></button>
         </div>
       </article>`;
@@ -3134,7 +3207,6 @@ function deal(fast){
   reveal();
   if(!pack.open)pack.showModal();
   if(deck&&deck.width)arriveFromWrapper(deck);
-  if(!allShown)requestAnimationFrame(warmPile);
   document.body.classList.remove('opening');
   opening=false;
 }
@@ -3192,6 +3264,7 @@ function reveal(step=1){
       onStep:n=>nextCard(n)
     });
     switchSpin(false);
+    if(!allShown)requestAnimationFrame(warmPile);
   }
   pack.scrollTop=0;
 }
@@ -3210,6 +3283,7 @@ function nextCard(step=1){
   leaving={node,timer:setTimeout(finish,180)};
 }
 pack.onclose=()=>{
+  if(pack.open)return;
   wrapper?.reset();
   clearHand();round=[];pack.replaceChildren();
   if(deferredList){submissions=deferredList;deferredList=null;reloadBooks()}
@@ -3257,6 +3331,7 @@ document.addEventListener('click',async e=>{
       case 'back':pack.close();break;
       case 'info':detail(byId.get(round[cursor].id));break;
       case 'turn':if(!leaving)switchSpin(!freeTurn);break;
+      case 'caption':$('.flip',btn.closest('.slot')).click();break;
       case 'all':allShown=true;reveal();break;
       case 'one':nextCard();break;
     }

@@ -504,6 +504,12 @@ function startPack(quantity){
   save();
   const fast=state.quick||reduce.matches;
   if(fast||pack.open)return deal(fast);
+  const first=byId.get(batch[0].id);
+  if(first.cover||first.masked){
+    // Use the existing approved cover URL as soon as the seal starts to move.
+    const preload=new Image();
+    preload.decoding='async';preload.fetchPriority='high';preload.src=coverURL(first);
+  }
   document.body.classList.add('opening');
   if(wrapper)wrapper.unwrap(()=>deal(false));
   else deal(false);
@@ -511,8 +517,13 @@ function startPack(quantity){
 // Prepare the rest of the pack in small batches while the first card is onscreen.
 function warmPile(){
   if(!pack.open||allShown)return;
-  const next=$('canvas[data-art]',pack);
-  if(next){paintOne(next);requestAnimationFrame(warmPile)}
+  // Only pre-decode the next two faces. The rest can stay lazy until a
+  // swipe or the overview, which avoids a ten-image burst on mobile.
+  for(const slot of $$('.slot',pack).slice(cursor+1,cursor+3)){
+    const img=$('img[loading="lazy"]',slot),canvas=$('canvas[data-art]',slot);
+    if(img){img.loading='eager';img.decode?.().catch(()=>{})}
+    if(canvas)paintOne(canvas);
+  }
 }
 function deal(fast){
   const exiting=!fast&&!pack.open&&$('.unsealed .pack-deck',main);
@@ -536,7 +547,7 @@ function deal(fast){
             </button>${likeButton(b)}
           </div></div>
         </div>
-        <div class="card-meta"><span class="caption">${esc(b.title)}</span>
+        <div class="card-meta"><button class="caption" data-act="caption" tabindex="-1" title="${esc(b.title)}">${esc(b.title)}</button>
           <button class="inspect-switch" data-act="turn" aria-pressed="false">${icon('rotate',18)} <span>旋转查看</span></button>
         </div>
       </article>`;
@@ -549,7 +560,6 @@ function deal(fast){
   reveal();
   if(!pack.open)pack.showModal();
   if(deck&&deck.width)arriveFromWrapper(deck);
-  if(!allShown)requestAnimationFrame(warmPile);
   document.body.classList.remove('opening');
   opening=false;
 }
@@ -607,6 +617,7 @@ function reveal(step=1){
       onStep:n=>nextCard(n)
     });
     switchSpin(false);
+    if(!allShown)requestAnimationFrame(warmPile);
   }
   pack.scrollTop=0;
 }
@@ -625,6 +636,7 @@ function nextCard(step=1){
   leaving={node,timer:setTimeout(finish,180)};
 }
 pack.onclose=()=>{
+  if(pack.open)return;
   wrapper?.reset();
   clearHand();round=[];pack.replaceChildren();
   if(deferredList){submissions=deferredList;deferredList=null;reloadBooks()}
@@ -672,6 +684,7 @@ document.addEventListener('click',async e=>{
       case 'back':pack.close();break;
       case 'info':detail(byId.get(round[cursor].id));break;
       case 'turn':if(!leaving)switchSpin(!freeTurn);break;
+      case 'caption':$('.flip',btn.closest('.slot')).click();break;
       case 'all':allShown=true;reveal();break;
       case 'one':nextCard();break;
     }

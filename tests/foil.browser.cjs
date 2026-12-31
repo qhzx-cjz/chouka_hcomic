@@ -86,6 +86,20 @@ async function exercise(browser,{width,height,software=false,reduced=false}){
     const held=await data();
     assert.equal(held.total,0);
     assert(Math.abs(held.progress-c.progress)<.02);
+    if(renderer==='webgl'&&!reduced){
+      phase='GPU interruption during a partial tear';
+      const lost=await page.evaluate(()=>{
+        const gl=document.querySelector('.foil-scene').getContext('webgl');
+        const ext=gl.getExtension('WEBGL_lose_context');
+        if(ext)ext.loseContext();
+        return !!ext;
+      });
+      if(lost){
+        await q('#packet[data-renderer=canvas]').waitFor();
+        assert.equal(await page.locator('canvas.foil-scene').count(),1);
+        assert.deepEqual(await data(),held,'lost progress after graphics interruption');
+      }
+    }
     phase='cancel at end of seam';
     await start(x(.48),y(.05));await move(x(1.12),y(.05));
     assert.equal((await data()).progress,1);

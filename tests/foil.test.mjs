@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {foilMesh,foilHome,foilRotation,foilPoint} from '../src/foil-mesh.js';
+import {foilView,foilMesh,foilHome,foilRotation,foilPoint} from '../src/foil-mesh.js';
 import {spinPose,settleSpin} from '../src/foil-control.js';
 import {sealLine,sealGrab,pullSeal} from '../src/seal.js';
-import {cardSwipe} from '../src/card-motion.js';
+import {cardSwipe,oppositeCard} from '../src/card-motion.js';
 
 test('one wrapper width per turn and no horizontal limit',()=>{
   for(const delta of [-6,-1,1,27]){
@@ -30,6 +30,15 @@ test('an intentional horizontal card swipe is distinct from a tap, scroll or fli
   assert.equal(cardSwipe(-80,0,320),1);
   assert.equal(cardSwipe(-22,0,300,.7),1);
   assert.equal(cardSwipe(22,0,300,.1),0);
+});
+test('tapping a tilted card always reaches the other face within half a turn',()=>{
+  assert.equal(oppositeCard(0),180);
+  for(let angle=-1440;angle<=1440;angle+=5){
+    const target=oppositeCard(angle);
+    assert(Math.abs(target-angle)<=180);
+    assert.equal(Math.abs(target%180),0);
+    assert.notEqual(Math.cos(angle*Math.PI/180)<0,Math.cos(target*Math.PI/180)<0);
+  }
 });
 test('the sealed wrapper meets along the entire serration on both sheets',()=>{
   const m=foilMesh();
@@ -63,11 +72,35 @@ test('a continuous peel leaves the attached part still, with a real gap elsewher
   }
 });
 
+test('the curled strip fits inside the viewport at the limits of a full rotation',()=>{
+  const m=foilMesh(),v=m.vertices;
+  let maxX=0,maxY=0;
+  for(const progress of [.5,.9,1])for(const direction of [-1,1])for(const face of [-1,1]){
+    m.shape(progress,direction,face,-1);
+    for(let yaw=0;yaw<360;yaw+=10)for(const pitch of [-29,0,29])for(const roll of [-8,8]){
+      const matrix=foilRotation({yaw,pitch,roll});
+      for(const g of [m.faces.strip.front,m.faces.strip.back]){
+        for(let i=0;i<g.nx;i++){
+          const k=(g.start+i)*m.stride;
+          const {x,y}=foilPoint(matrix,v[k],v[k+1],v[k+2]);
+          maxX=Math.max(maxX,Math.abs(x));
+          maxY=Math.max(maxY,Math.abs(y));
+        }
+      }
+    }
+  }
+  assert(maxX<foilView.width/2&&maxY<foilView.height/2);
+});
+
 test('seam grab, progress, reversal and resume use the projected touch distance on either side',()=>{
-  for(const yaw of [0,24,180,-165,350,535])for(const width of [103,193,340]){
+  for(const yaw of [0,24,58,124,180,-165,350,535])for(const width of [103,193,340]){
     const rect={top:120,left:19,width,height:width*468/320};
-    const line=sealLine({yaw,pitch:-14,roll:4},rect);
-    const along=u=>[line.first.x+line.ux*line.length*u,line.first.y+line.uy*line.length*u];
+    const pose={yaw,pitch:-14,roll:4},line=sealLine(pose,rect);
+    // Follow the actual projection of each point on the printed strip.
+    const along=u=>{
+      const p=foilPoint(foilRotation(pose),320*u-160,-211,line.face);
+      return [rect.left+width*(.5+p.x/320),rect.top+rect.height*(.5+p.y/468)];
+    };
     assert(!sealGrab(line,rect.left+width/2,rect.top+rect.height/2));
     for(const dir of [-1,1]){
       const start=dir===1?0:1;

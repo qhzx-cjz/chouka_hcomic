@@ -54,6 +54,12 @@ export function cardSwipe(dx,dy,width,velocity=0){
     ?(dx<0?1:-1):0;
 }
 
+// Finish on the nearest copy of the other print, even after several turns.
+export function oppositeCard(yaw){
+  const offset=Math.cos(yaw*degrees)<0?0:180;
+  return offset+360*Math.round((yaw-offset)/360);
+}
+
 // Keep the stationary hit target outside the moving card. Even an edge-on
 // card can be grabbed, and pointer capture survives crossing its outline.
 export function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
@@ -72,7 +78,7 @@ export function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
   }
   function flip(){
     if(drag)return;
-    settle(Math.round(yaw/180)*180+180);
+    settle(oppositeCard(yaw));
   }
   function down(e){
     if(!e.isPrimary||e.button!==0||drag||e.target.closest('.heart'))return;
@@ -151,7 +157,7 @@ export function inspectCard(scene,{reduce,spin,canStep,onStep,onFlip}){
       swallow=false;
     }
   },{capture:true});
-  return {flip,reset(){settle(0)},destroy(){
+  return {flip,reset(){settle(360*Math.round(yaw/360))},destroy(){
     if(drag)up({pointerId:drag.id},true);
     controller.abort();
     scene.classList.remove('scrubbing','reversed');

@@ -7,11 +7,13 @@
 .opening #packet.unsealed .pack-deck{visibility:visible;animation:draw-stack .32s ease-out both}
 .opening #packet.unsealed .foil-scene,.opening #packet.unsealed:not(.printed) .pouch{animation:shed .31s cubic-bezier(.38,.16,.78,.91) forwards}
 .opening #packet.unsealed:before{opacity:0}
+.at-home.opening{overflow:clip}
+.at-home.opening #main{overflow:visible}
 .opening :is(.controls,.progress,.top,nav){opacity:0;transition:opacity .16s ease}
 @keyframes shed{
   from{translate:0 0;rotate:0deg}
   72%{opacity:1}
-  to{translate:0 91%;rotate:-7deg;opacity:0}
+  to{translate:0 80%;rotate:-7deg;opacity:0}
 }
 @keyframes draw-stack{
   from{transform:perspective(900px) translate3d(0,3%,-30px) rotateY(12deg) rotateZ(-4deg)}
@@ -29,6 +31,14 @@
   background:#17133816;box-shadow:0 10px 25px #2819482c;pointer-events:none;transform:translateZ(-26px)
 }
 .card-scene.inspection:before,.overview .card-scene:before{display:none}
+#pack:not(.overview) .slot:before{
+  content:"";position:absolute;pointer-events:none;top:-18%;left:-30%;width:160%;aspect-ratio:1;
+  background:radial-gradient(closest-side,var(--trim),transparent);opacity:.42
+}
+#pack:not(.overview) .slot.R:before{opacity:.2}
+#pack:not(.overview) .slot.UR:before{
+  background:radial-gradient(closest-side,#fff1c3 25%,#ffc25a88 65%,transparent 100%);opacity:.85
+}
 .deal-pivot,.card-solid,.card-solid>.flip,.turn-card{
   display:block;position:absolute;inset:0;width:100%;height:100%;
   transform-style:preserve-3d;touch-action:pan-y;border-radius:var(--radius)
@@ -43,8 +53,9 @@
 .inspection .card-solid,.manual .card-solid{transition-duration:.42s}
 .inspection.scrubbing .card-solid,.manual.scrubbing .card-solid{transition:none}
 .manual .flip,.turn-card{cursor:grab}
+.manual,.inspection{touch-action:none}
 .scrubbing .flip,.scrubbing .turn-card{cursor:grabbing}
-.card-scene.reversed .heart{pointer-events:none}
+.card-scene.reversed .heart{visibility:hidden;pointer-events:none}
 .card-solid>.heart{
   transform:translateZ(calc(var(--gauge) + 1px));backface-visibility:hidden;-webkit-backface-visibility:hidden
 }
@@ -81,6 +92,9 @@
 .overview .under-cards,.overview .inspect-switch{display:none}
 .overview .card-scene{--radius:12px;--gauge:1.1px;perspective:760px}
 .card-meta{text-align:center;min-width:0}
+.card-meta .caption{text-align:inherit;width:calc(100% - 2px)}
+#pack:not(.overview) .card-meta .caption{width:calc(100% + 24px)}
+#pack:not(.overview) .caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .overview .card-meta{text-align:left}
 .inspect-switch,.inspect-tools,.inspect-tools span,.turn-side{align-items:center;justify-content:center;gap:6px}
 .inspect-switch{
@@ -94,10 +108,23 @@
 .turn-side{min-height:34px;padding:0 6px;font-weight:700;color:var(--violet)}
 #modal .inspection .turn-card{padding:0}
 @media(max-height:710px){.inspection{width:min(80%,26dvh)}}
+@media(max-height:640px) and (orientation:portrait){
+  #pack:not(.overview) .slot{width:min(74vw,34dvh)}
+  #pack:not(.overview) .caption{font-size:15px;line-height:1.32;margin:19px -14px 0}
+  .inspect-switch{margin-top:6px;min-height:34px}
+  #modal.detail{padding:14px 16px;max-height:96dvh}
+  #modal.detail .description{margin-top:9px}
+  #modal.detail .description h2{font-size:16px;margin:4px 0}
+  #modal.detail .description p{margin:4px 0}
+  #modal.detail .description .line{margin:6px 0 9px}
+  .inspection{width:min(78%,25dvh)}
+  .inspect-tools{margin-top:4px;margin-bottom:-6px}
+}
 @media(orientation:landscape) and (max-height:540px){
   .card-scene{--radius:12px}
   #pack:not(.overview) .card-solid:has(.clear-right)>.heart{bottom:6px}
   .inspect-switch{margin-top:14px}
+  #pack:not(.overview) .card-meta .caption{width:100%}
 }
 
 /* The coating stays on the printed surface. It never swaps out the cover. */
@@ -128,6 +155,21 @@
 @media(prefers-reduced-motion:no-preference){
   #pack:not(.fast,.overview) .slot:not([hidden]) .deal-pivot{
     animation:turn-up .62s cubic-bezier(.24,.63,.28,1) both
+  }
+  #pack:not(.fast,.overview) .slot:not([hidden]) .face:after{
+    animation:foil-light .61s .22s cubic-bezier(.28,.6,.38,1)
+  }
+  #pack:not(.fast,.overview) .slot:not(.R,[hidden]):after{
+    content:"";position:absolute;width:144%;height:100%;left:-22%;top:-5%;pointer-events:none;
+    background:repeating-conic-gradient(from -6deg,transparent 0deg 12deg,var(--trim) 12.5deg 13deg,transparent 13.5deg 30deg);
+    mask-image:radial-gradient(closest-side,transparent 51%,black 69%,transparent 100%);
+    animation:glint-rays .64s .22s ease-out both
+  }
+  @keyframes glint-rays{0%{opacity:0;scale:.72}24%{opacity:.62}100%{opacity:0;scale:1.28}}
+  @keyframes foil-light{
+    from{opacity:0;background-position:160% 50%}
+    34%{opacity:calc(.65 * var(--metal))}
+    to{opacity:0;background-position:-60% 50%}
   }
   #pack.overview:not(.fast) .deal-pivot{animation:lay-down .48s calc(36ms * var(--order)) ease-out both}
   .card-scene.departing .card-solid{
