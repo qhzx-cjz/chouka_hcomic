@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 468" aria-hidden="true" class="foil">
+<defs>
+ <linearGradient id="ink" x2=".65" y2="1">
+   <stop stop-color="#291973"/><stop offset=".25" stop-color="#6146dc"/><stop offset=".56" stop-color="#4635bb"/><stop offset=".81" stop-color="#2a216f"/><stop offset="1" stop-color="#151144"/>
+ </linearGradient>
+ <linearGradient id="polish">
+   <stop stop-color="#120c40" stop-opacity=".85"/><stop offset=".016" stop-color="#f6ddff" stop-opacity=".54"/><stop offset=".038" stop-color="#281855" stop-opacity=".42"/>
+   <stop offset=".067" stop-color="#fff" stop-opacity=".14"/><stop offset=".17" stop-color="#fff" stop-opacity="0"/>
+   <stop offset=".71" stop-color="#fff" stop-opacity="0"/><stop offset=".91" stop-color="#adcaff" stop-opacity=".18"/><stop offset=".944" stop-color="#fff" stop-opacity=".4"/>
+   <stop offset=".96" stop-color="#eabbfc" stop-opacity=".12"/><stop offset=".987" stop-color="#151046" stop-opacity=".54"/><stop offset="1" stop-color="#bbb2ff" stop-opacity=".38"/>
+ </linearGradient>
+ <linearGradient id="holo" x1="0" x2=".43" y2="1">
+   <stop stop-color="#b7efff"/><stop offset=".2" stop-color="#ecafff"/><stop offset=".44" stop-color="#fff8e6"/>
+   <stop offset=".66" stop-color="#94f5ff"/><stop offset=".81" stop-color="#f4bdff"/><stop offset="1" stop-color="#fff2d2"/>
+ </linearGradient>
+ <linearGradient id="seal" x2="0" y2="1">
+   <stop stop-color="#22124c"/><stop offset=".27" stop-color="#6757d2"/><stop offset=".72" stop-color="#34226d"/><stop offset="1" stop-color="#a8bcff"/>
+ </linearGradient>
+ <pattern id="crimp" width="8" height="39" patternUnits="userSpaceOnUse">
+   <path d="M0 0v39" stroke="#15123f" stroke-width="4" opacity=".65"/><path d="M2 0v39" stroke="#e2d5ff" stroke-width="1" opacity=".72"/>
+ </pattern>
+ <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zm5 5h3v3H5z" fill="#fff" opacity=".24"/></pattern>
+ <clipPath id="bodyclip"><path d="M0 36h320l-3 43v306l3 47H0l3-47V79Z"/></clipPath>
+ <g id="flair"><path d="M0-15 3-3 15 0 3 3 0 15-3 3-15 0-3-3Z"/></g>
+ <g id="edge"><path fill="url(#seal)" d="M0 38V5<!--TEETH-->V38Z"/><path fill="url(#crimp)" d="M0 38V5<!--TEETH-->V38Z"/><path fill="#201444" d="M0 35h320v3H0z"/><path fill="#c8affe" d="M0 38h320v1H0z"/></g>
+</defs>
+<g class="foil-body">
+<use href="#edge" transform="translate(0 468) scale(1 -1)"/>
+<g clip-path="url(#bodyclip)">
+ <rect width="320" height="468" fill="url(#ink)"/>
+ <path d="M0 78 320 36v79L0 241zM0 325l320-99v145L0 448z" fill="url(#dots)"/>
+ <g fill="url(#holo)">
+  <path d="M0 262 320 91v47L0 293zM0 302l320-157v8L0 310zM0 369l320-158v17L0 386z" opacity=".32"/>
+  <path d="M0 241 320 78v4L0 246zM0 398l320-168v5L0 403z" opacity=".73"/>
+ </g>
+ <ellipse cx="160" cy="238" rx="126" ry="125" fill="#352387" stroke="url(#holo)" stroke-width="2"/>
+ <circle cx="160" cy="238" r="117" fill="#6953e6" stroke="#b4a2ff" stroke-width="2" stroke-dasharray="2 6"/>
+ <circle cx="160" cy="238" r="109" fill="#4438ad"/>
+ <path d="M52 227h215v29H52zM59 263h200v15H59zM68 284h182v8H68zM87 300h145v4H87z" fill="#776af2"/>
+ <ellipse cx="160" cy="239" rx="167" ry="43" fill="none" stroke="url(#holo)" stroke-width="4" transform="rotate(-29 160 239)"/>
+ <g fill="url(#holo)"><use href="#flair" x="52" y="144"/><use href="#flair" x="280" y="267"/><use href="#flair" x="66" y="331"/>
+ <path d="M88 117h6v6h-6zM280 198h6v6h-6zM36 205h6v6h-6zM36 308h5v5h-5zM247 335h7v7h-7zM205 135h6v6h-6z"/></g>
+ <!-- A white pixel cat holding an open comic book. -->
+ <g transform="translate(60 129) scale(5)" shape-rendering="crispEdges">
+  <path fill="#211545" d="M5 18V5h2V3h3v2h2v2h2v2h12V7h2V5h2V3h3v2h2v13h2v9h-2v3h-2v5H7v-5H5v-3H3v-9z"/>
+  <path fill="#fffff0" d="M7 19V5h2v2h2v2h2v2h14V9h2V7h2V5h2v14h2v7h-2v3H7v-3H5v-7z"/>
+  <path fill="#d2ccff" d="M5 22h2v3h3v2h20v-2h3v-3h2v5h-2v3H7v-3H5zM8 15h2v2H8zm23 0h2v2h-2zM16 11h2v3h-2zm4 0h2v4h-2z"/>
+  <path fill="#ff779d" d="M9 9h1v2h2v2H9zm22 0h-1v2h-2v2h3zM8 22h5v2H8zm19 0h5v2h-5z"/>
+  <path fill="#201743" d="M12 17h4v5h-4zm12 2h1v-1h3v1h1v2h-5zM19 20h2v1h-2zM17 22h2v1h2v-1h2v2h-6zM1 20h5v1H1zm33 0h5v1h-5zM0 24h6v1H0zm34 0h6v1h-6z"/>
+  <path fill="white" d="M13 17h1v2h-1z"/>
+  <path fill="#221347" d="M6 25h7v1h4v1h6v-1h4v-1h7v2h2v14h-9v1h-4v1h-6v-1h-4v-1H4V27h2z"/>
+  <path fill="#fff2d7" d="M8 27h5v1h4v1h6v-1h4v-1h5v3H8z"/>
+  <path fill="#fb437e" d="M6 29h7v1h4v1h2v10h-2v-1h-4v-1H6z"/>
+  <path fill="#ff82b4" d="M21 31h2v-1h4v-1h7v10h-7v1h-4v1h-2z"/>
+  <path fill="#fff6da" d="M10 32h5v1h-5zm0 2h6v1h-6zm0 2h4v1h-4zm15-3h1v-1h2v1h1v-1h2v3h-1v1h-1v1h-1v-1h-2v-1h-1z"/>
+  <path fill="#231641" d="M3 31h6v2h1v4H8v1H3v-1H1v-4h2zm28 0h6v2h2v4h-2v1h-5v-1h-2v-4h1z"/>
+  <path fill="#fffeeb" d="M4 33h4v3H3v-2h1zm28 0h4v1h1v2h-5z"/>
+ </g>
+ <path fill="#ff72a8" stroke="#231444" stroke-width="3" d="M143 133v-12h6v-5h8v5h5v-5h9v5h5v12h-6v5h-5v5h-11v-5h-6v-5z"/>
+ <g fill="#ffdf7e"><use href="#flair" x="249" y="156"/><use href="#flair" x="45" y="266"/></g>
+ <g transform="translate(48 56) scale(1.01)" color="#231448"><!--GLYPHS--></g>
+ <g transform="translate(48 51) scale(1.01)" color="#fff9ed"><!--GLYPHS--></g>
+ <g fill="#f3eeff" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900">
+   <text x="160" y="376" font-size="16" letter-spacing="3.2">COMIC PACK</text>
+   <path d="M39 370h31m180 0h31" stroke="#ebdeff" stroke-width="2"/>
+   <text x="160" y="402" font-size="11" letter-spacing="2.6" fill="#d8cfff">SERIES 01　/　10 CARDS</text>
+ </g>
+ <path d="M0 42q148 15 320-3v4Q180 64 0 42M0 419q180-12 320 5v6q-148-17-320-11" fill="#fff" opacity=".4"/>
+ <path d="m1 86 48-48h22L0 112zM320 106 253 38h23l44 42zm0 239-81 86h14l67-62z" fill="#fff" opacity=".11"/>
+ <rect y="35" width="320" height="399" fill="url(#polish)"/>
+</g>
+</g>
+<g class="foil-top"><use href="#edge"/></g>
+</svg>
