@@ -5,6 +5,7 @@ import { parseLibrary } from './csv.js';
 import { paintScene } from './scenery.js';
 import { createCommunity, canPublish } from './community.js';
 import { prepareCover, editMask } from './mask-editor.js';
+import { wrapperControl } from './foil-control.js';
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,12 +146,16 @@ function updateProgress(){
   const pool=activePool();
   $('.progress').innerHTML=`${icon('book',16)} 已收集 <b>${pool.filter(owned).length}<span> / ${pool.length}</span></b><i></i>累计抽取 <b>${state.total}</b>`;
 }
+let wrapper;
 function home(){
+  wrapper?.destroy();
   main.innerHTML=`<section class="home">
     <div class="progress"></div>
     <div class="arena">
       <div class="galaxy" aria-hidden="true"><i></i><i></i><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b><b>✦</b></div>
-      <button id="packet" data-draw="10" aria-label="点击卡包直接十连抽"><span class="pouch">${$('#foil').innerHTML}</span></button>
+      <button id="packet" data-draw="10" aria-label="点击卡包十连抽，左右方向键旋转，Home 键回正" aria-describedby="pack-hint"><span class="pouch">${$('#foil').innerHTML}</span></button>
+      <div id="pack-hint"><span class="pack-note">${icon('rotate',19)} 拖动包身旋转</span>
+        <button type="button" class="reset-pack" hidden>回正</button></div>
     </div>
     <div class="controls">
       <div class="draw-buttons"><button class="btn single" data-draw="1">${icon('one',22)}单抽</button>
@@ -158,22 +163,14 @@ function home(){
       <button class="rule" data-act="odds">每 10 抽必得 <strong>SR</strong> 或以上 ${icon('info',15)}</button>
     </div></section>`;
   updateProgress();
-  const packet=$('#packet');
-  let start,w;
-  packet.onpointerdown=e=>{start=e.clientX;w=packet.clientWidth;packet.setPointerCapture(e.pointerId)};
-  packet.onpointermove=e=>{
-    if(start==null||opening)return;
-    const x=Math.min(1,Math.max(0,(e.clientX-start)/w));
-    if(x>.45){start=null;startPack(10)}
-    else packet.style.setProperty('--drag',x);
-  };
-  packet.onpointerup=packet.onpointercancel=()=>{start=null;packet.style.removeProperty('--drag')};
+  wrapper=wrapperControl($('#packet'),()=>startPack(10),reduce);
 }
 function render(){
   $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===page?'page':'false'));
   document.body.classList.toggle('at-home',page==='home');
   observer?.disconnect();
   if(page==='home')return home();
+  wrapper?.destroy();wrapper=null;
   if(page==='history')return historyPage();
   const title=page==='likes'?'我的收藏':'漫画图鉴';
   const count=page==='likes'?books.filter(liked).length:books.length;
@@ -552,6 +549,7 @@ pack.onpointerup=e=>{
   if(dx>0){if(cursor){cursor--;reveal()}}else nextCard();
 };
 pack.onclose=()=>{
+  wrapper?.reset();
   dragFrom=null;round=[];pack.replaceChildren();
   if(deferredList){submissions=deferredList;deferredList=null;reloadBooks()}
   if(page==='home')updateProgress();else render();

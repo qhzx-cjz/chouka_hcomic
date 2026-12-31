@@ -1,4 +1,5 @@
 const icons = {
+  rotate:'<path d="M18.5 5A9 5 0 1 1 5 5.5M9 2l-4 3 4 3M12 8v12m-3-3 3 3 3-3"/>',
   ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   resize:'<path d="M5 12V5h7m0 14h7v-7M5 5l14 14"/>',

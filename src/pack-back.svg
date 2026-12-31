@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 468" aria-hidden="true" class="foil">
+<!--FOIL-DEFS-->
+<defs>
+ <linearGradient id="night" x2=".85" y2="1">
+  <stop stop-color="#4734b1"/><stop offset=".44" stop-color="#281d69"/>
+  <stop offset=".87" stop-color="#4536b4"/><stop offset="1" stop-color="#201449"/>
+ </linearGradient>
+ <linearGradient id="fold">
+  <stop stop-color="#10072d"/><stop offset=".14" stop-color="#8264dd"/><stop offset=".25" stop-color="#311d78"/>
+  <stop offset=".7" stop-color="#2c1e60"/><stop offset=".84" stop-color="#bd9bff"/><stop offset="1" stop-color="#1a1044"/>
+ </linearGradient>
+ <pattern id="checks" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <path d="M0 0h11v11H0zm11 11h11v11H11z" fill="#988bff" opacity=".13"/>
+ </pattern>
+ <pattern id="bars" width="37" height="42" patternUnits="userSpaceOnUse">
+  <path d="M0 0h3v42H0zm5 0h1v42H5zm4 0h4v42H9zm6 0h2v42h-2zm5 0h1v42h-1zm3 0h2v42h-2zm4 0h6v42h-6zm8 0h1v42h-1z" fill="#27194c"/>
+ </pattern>
+</defs>
+<use href="#edge" transform="translate(0 468) scale(1 -1)"/>
+<g clip-path="url(#bodyclip)">
+ <rect width="320" height="468" fill="url(#night)"/>
+ <rect width="320" height="468" fill="url(#checks)"/>
+ <path d="M0 317 320 111v29L0 345zm0 38L320 150v5L0 360z" fill="url(#holo)" opacity=".19"/>
+ <path d="M24 35h33v398H24z" fill="url(#fold)"/>
+ <path d="M30 40h16v391H30z" fill="url(#crimp)" opacity=".65"/>
+ <path d="M53 38v392m6-392v392" stroke="#fdf0fe" opacity=".35" fill="none"/>
+ <g transform="translate(74 65) scale(.96)" color="#fff9ed"><!--GLYPHS--></g>
+ <g transform="translate(181 176) rotate(-17)">
+  <ellipse rx="101" ry="24" fill="none" stroke="url(#holo)" stroke-width="2"/>
+  <circle r="49" fill="#271d6b" stroke="url(#holo)" stroke-width="2"/>
+  <circle r="44" fill="#5f4ada" stroke="#d1c2fa" stroke-width="1.6" stroke-dasharray="2 5"/>
+  <path d="M-94 9Q-39 40 92 9" fill="none" stroke="url(#holo)" stroke-width="3"/>
+ </g>
+ <g fill="url(#holo)">
+  <use href="#flair" x="99" y="149"/><use href="#flair" x="264" y="203"/>
+  <path d="M265 127h5v5h-5zm-24 8h7v7h-7zM85 171h4v4h-4zm42 46h5v5h-5zm116-35h4v4h-4z"/>
+ </g>
+ <g transform="translate(147 142) scale(2.8)" shape-rendering="crispEdges">
+  <path fill="#24174b" d="M2 3h3v2h2v2h2v1h6V7h2V5h2V3h3v10h1v6h-2v2h-3v1H6v-1H3v-2H1v-6h1z"/>
+  <path fill="#fff4dc" d="M4 7h1v1h2v2h10V8h2V7h1v7h1v4h-3v2H6v-2H3v-4h1z"/>
+  <path fill="#ff8aab" d="M4 16h3v1H4zm13 0h3v1h-3z"/>
+  <path fill="#35224d" d="M5 13h2v1h3v1H6v-1H5zm14 0h-2v1h-3v1h4v-1h1zm-8 3h2v1h-2z"/>
+  <path fill="#ffa759" d="M9 3h2V1h2v2h2v2h-2v2h-2V5H9z"/>
+ </g>
+ <g font-family="Arial,sans-serif" font-weight="bold" fill="#fff7e0" text-anchor="middle">
+  <text x="182" y="250" letter-spacing="3" font-size="12">COLLECTOR SERIES</text>
+  <path d="M76 262h211m-211 51h211" stroke="#b2a4fe" stroke-width="1.5"/>
+  <g font-size="15" font-weight="900">
+   <path d="M76 273h46v30H76z" fill="#a3e3ff"/><text x="99" y="294" fill="#27205f">R</text>
+   <path d="M131 273h46v30h-46z" fill="#c3afff"/><text x="154" y="294" fill="#27205f">SR</text>
+   <path d="M186 273h46v30h-46z" fill="#ff9ec5"/><text x="209" y="294" fill="#421561">SSR</text>
+   <path d="M241 273h46v30h-46z" fill="#ffdf79"/><text x="264" y="294" fill="#4d2541">UR</text>
+  </g>
+  <path fill="#fff7eb" d="M76 329h211v68H76z"/>
+  <path fill="url(#bars)" d="M86 337h192v36H86z"/>
+  <text x="183" y="390" font-family="monospace" fill="#362764" letter-spacing="3" font-size="14">HC 01 2406 001</text>
+  <text x="182" y="416" letter-spacing="3" font-size="10">HCOMIC  •  VOL. 01</text>
+ </g>
+ <rect y="35" width="320" height="399" fill="url(#polish)"/>
+</g>
+<use href="#open"/>
+</svg>

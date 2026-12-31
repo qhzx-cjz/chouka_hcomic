@@ -23,6 +23,15 @@
  <clipPath id="bodyclip"><path d="M0 36h320l-3 43v306l3 47H0l3-47V79Z"/></clipPath>
  <g id="flair"><path d="M0-15 3-3 15 0 3 3 0 15-3 3-15 0-3-3Z"/></g>
  <g id="edge"><path fill="url(#seal)" d="M0 38V5<!--TEETH-->V38Z"/><path fill="url(#crimp)" d="M0 38V5<!--TEETH-->V38Z"/><path fill="#201444" d="M0 35h320v3H0z"/><path fill="#c8affe" d="M0 38h320v1H0z"/></g>
+ <g id="open">
+  <use href="#edge"/>
+  <path d="M0 41h320" stroke="#fff7ca" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M0 34h19l8 7-8 7H0zm320 0h-19l-8 7 8 7h19z" fill="#ffdf79"/>
+  <path d="M7 38l4 3-4 3m7-6 4 3-4 3m299-6-4 3 4 3m-7-6-4 3 4 3" fill="none" stroke="#36226b" stroke-width="2"/>
+  <path d="M77 10h166l12 11-12 11H77L65 21Z" fill="#231753" stroke="#b8a4ff" stroke-width="1.5"/>
+  <path d="M105 16l-6 5 6 5m-11-10-6 5 6 5m121-10 6 5-6 5m11-10 6 5-6 5" stroke="#ffdb83" stroke-width="2.5" fill="none"/>
+  <text x="162" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" letter-spacing="4.5" fill="#fff6dc">OPEN</text>
+ </g>
 </defs>
 <g class="foil-body">
 <use href="#edge" transform="translate(0 468) scale(1 -1)"/>
@@ -70,5 +79,5 @@
  <rect y="35" width="320" height="399" fill="url(#polish)"/>
 </g>
 </g>
-<g class="foil-top"><use href="#edge"/></g>
+<g class="foil-top"><use href="#open"/></g>
 </svg>

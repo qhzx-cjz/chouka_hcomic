@@ -46,19 +46,23 @@ h2,h3,p{margin:0}
 .galaxy b:nth-of-type(4){top:76%;left:89%}
 .galaxy b:nth-of-type(5){top:83%;left:85%;color:#f481b5;font-size:16px}
 .galaxy b:nth-of-type(6){top:42%;left:5%;font-size:14px;color:#967ce9}
-#packet{position:relative;display:block;height:min(78%,450px,87vw);aspect-ratio:320/468;touch-action:none;perspective:980px;outline-offset:16px}
-#packet:before{content:"";position:absolute;bottom:-12%;left:-19%;height:13%;width:138%;background:radial-gradient(closest-side,#45316e47,transparent)}
+#packet{position:relative;display:block;height:min(73%,450px,89vw);aspect-ratio:320/468;touch-action:none;outline-offset:14px;cursor:grab;transform:translateY(-3%);-webkit-touch-callout:none}
+#packet:before{content:"";position:absolute;bottom:-10%;left:-13%;height:13%;width:126%;background:radial-gradient(closest-side,#45316e4a,transparent);transform:translateX(var(--shadow-x,0%)) scaleX(var(--depth,1));pointer-events:none}
+#packet:after{content:"";position:absolute;inset:-8% -12%;touch-action:none}
+#packet.turning{cursor:grabbing}
+#packet .foil-scene{inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(4px 10px 8px #28155936)}
 .pouch,.foil{display:block;height:100%;width:100%;overflow:visible}
-.pouch{transform:rotateZ(-6deg) rotateY(-8deg);transition:transform .18s ease-out;position:relative;transform-style:preserve-3d}
-.pouch:before{content:"";position:absolute;inset:3px 5px;box-shadow:6px 10px 19px #35236335;transform:translateZ(-2px)}
-.foil-top,.foil-body{transform-box:fill-box;transform-origin:center}
-.foil-top{transform:translate(calc(20% * var(--drag,0)),calc(-55% * var(--drag,0))) rotate(calc(-12deg * var(--drag,0)))}
-#packet:active .pouch{transform:rotateZ(-2deg) rotateY(7deg) scale(.97)}
-.opening .pouch:before{display:none}
-.opening .foil-top{animation:rip .25s ease-in forwards}
-.opening .foil-body{animation:slide .23s .04s ease-in forwards}
+.pouch{transform:perspective(900px) rotateZ(-5deg) rotateY(-14deg);pointer-events:none}
+.printed .pouch{display:none}
+#pack-hint,.pack-note,.reset-pack{display:flex;align-items:center;justify-content:center;gap:7px}
+#pack-hint{position:absolute;bottom:0;color:var(--muted);font-size:13px;font-weight:600;line-height:28px;pointer-events:none}
+.pack-note svg{color:var(--violet)}
+.reset-pack{color:var(--violet);pointer-events:auto;padding:0 7px;text-decoration:underline;text-underline-offset:3px}
+.reset-pack:after{content:"";position:absolute;inset:-6px}
+.reset-pack{position:relative}
+.opening #packet{animation:slide .23s .04s ease-in forwards;pointer-events:none}
+.opening #pack-hint{visibility:hidden}
 .opening .galaxy{animation:burst .28s ease-out forwards}
-@keyframes rip{to{transform:translate(62%,-210%) rotate(19deg);opacity:0}}
 @keyframes slide{to{transform:perspective(900px) translateY(65%) rotateX(-24deg) rotate(-9deg);opacity:0}}
 @keyframes burst{to{opacity:0;transform:scale(1.24)}}
 .controls{width:min(100% - 44px,426px);padding:10px 0 clamp(11px,2.7vh,32px);flex:none}
@@ -78,7 +82,6 @@ nav button[aria-current=page] svg{stroke-width:2.2;fill:#e8e3ff}
 @media(hover:hover){
  .tool:hover,.btn:not(.primary):hover,.filters button:not(.active):hover{background:var(--soft)}
  .primary:hover{background:#5636d9}
- #packet:hover .pouch{transform:rotateZ(-2deg) rotateY(4deg) translateY(-5px)}
  nav button:hover,.rule:hover{color:var(--violet)}
 }
 
@@ -336,7 +339,7 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
  .at-home .top{max-width:840px;padding:4px 18px}
  .home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.6fr);max-width:800px;min-height:0;height:100%;margin:auto}
  .arena{grid-column:1;grid-row:1/3;height:100%;min-width:0}
- #packet{height:min(78%,calc(100vh - 156px));height:min(78%,calc(100dvh - 156px))}
+ #packet{height:min(71%,calc(100vh - 156px));height:min(71%,calc(100dvh - 156px))}
  .progress{align-self:end;justify-content:center}
  .controls{align-self:start;margin:auto;margin-top:0;padding:20px 0 0}
  .galaxy{width:85%;height:70%}

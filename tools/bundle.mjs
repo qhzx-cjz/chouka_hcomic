@@ -6,14 +6,18 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
-const modules = ['csv','game','icons','scenery','store','mask-editor','community','main'];
+const modules = ['csv','game','icons','scenery','store','mask-editor','community',
+  'foil-mesh','foil-software','foil-renderer','foil-control','main'];
 export function bundle(data) {
   const js = modules.map(name => read('src/'+name+'.js')
     .replace(/^import .*;[\r\n]+/gm,'').replace(/^export /gm,'')).join('\n');
   const logo = read('src/wordmark.svg').trim();
   const glyph = logo.slice(logo.indexOf('<g'),logo.lastIndexOf('</svg>')).replace('id="cee"','');
   const foil = read('src/pack.svg').replaceAll('<!--TEETH-->','l4-5 4 5'.repeat(40)).replaceAll('<!--GLYPHS-->',glyph);
+  const reverse = read('src/pack-back.svg').replace('<!--FOIL-DEFS-->',foil.match(/<defs>[\s\S]*?<\/defs>/)[0])
+    .replace('<!--GLYPHS-->',glyph);
   return read('src/template.html').replace('<!--LOGO-->',logo).replace('<!--WRAPPER-->',foil)
+    .replace('<!--REVERSE-->',reverse)
     .replace('/*STYLE*/',()=>read('src/style.css'))
     .replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
     .replace('/*CODE*/',()=>js);
