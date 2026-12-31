@@ -38,7 +38,7 @@ export function wrapperControl(button,open,reduce){
     status.hidden=!partial;hint.hidden=partial;
     if(partial){
       const pct=progress===1?100:Math.floor(progress*100);
-      const text=progress===1?'松开十连抽':('已撕开 '+pct+'%　'+(cutting?'滑到另一端':'沿封口继续滑动'));
+      const text='已撕开 '+pct+'%　'+(progress===1?'松开十连抽':cutting?'滑到另一端':'沿封口继续滑动');
       if(status.textContent!==text)status.textContent=text;
     }
     const action=progress?'复原':'回正';

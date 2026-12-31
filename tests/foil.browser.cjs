@@ -130,7 +130,12 @@ async function exercise(browser,{width,height,software=false,reduced=false}){
       await slide(.2,.7);
       assert.equal(await current(),'1 / 10');
       assert(Math.abs(Number(await q(slot+'.card-scene').getAttribute('data-angle'))-180)<3);
+      assert.equal(await q(slot+'.heart').isVisible(),false);
+      await slide(.2,.7);
+      assert(Math.abs(Number(await q(slot+'.card-scene').getAttribute('data-angle'))-360)<3);
       await tap(slot+'.inspect-switch');await wait(500);
+      assert.equal(await q(slot+'.heart').isVisible(),true);
+      assert.equal(Number(await q(slot+'.card-scene').getAttribute('data-angle')),360);
       await slide(.75,.28);
       assert.equal(await current(),'2 / 10');
       await wait(680);
@@ -168,10 +173,59 @@ async function exercise(browser,{width,height,software=false,reduced=false}){
     console.error({width,height,phase,errors,state:await data().catch(()=>null)});throw error;
   }finally{await context.close()}
 }
+// Turn the partially open pack over without losing the material coordinate
+// of the cut. Continuing the same cut now requires the opposite screen direction.
+async function desktop(browser){
+  const page=await browser.newPage({viewport:{width:1366,height:840},offline:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(7000);
+  try{
+    await page.goto(url);
+    const pack=page.locator('#packet.printed');
+    await pack.waitFor();
+    const turnOver=async target=>{
+      await pack.focus();
+      for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(t=>Math.abs(Number(document.querySelector('#packet').dataset.yaw)-t)<.1,target);
+    };
+    const pull=async(from,to)=>{
+      const b=await pack.boundingBox();
+      const move=u=>page.mouse.move(b.x+u*b.width,b.y+.06*b.height);
+      await move(from);await page.mouse.down();await move(to);
+      const progress=Number(await pack.getAttribute('data-tear'));
+      await page.mouse.up();
+      return progress;
+    };
+    await turnOver(166);
+    const partial=await pull(.97,.53);
+    assert(partial>.32&&partial<.58);
+    await turnOver(346);
+    assert.equal(Number(await pack.getAttribute('data-tear')),partial);
+    assert.equal(await pull(.47,1.14),1);
+    await page.locator('#pack[open]').waitFor();
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('manga-night:v1:'+location.pathname)).total),10);
+    const active=page.locator('.slot:not([hidden])');
+    await active.locator('.inspect-switch').click();
+    const card=active.locator('.card-scene');
+    await active.locator('.flip').focus();
+    for(let i=0;i<6;i++)await page.keyboard.press('ArrowLeft');
+    assert.equal(Number(await card.getAttribute('data-angle')),-180);
+    await page.keyboard.press('Home');
+    assert.equal(Number(await card.getAttribute('data-angle')),0);
+    await active.locator('.inspect-switch').click();
+    await active.locator('.caption').click();
+    await page.waitForFunction(()=>document.querySelector('#current').textContent==='2 / 10');
+    assert.deepEqual(errors,[]);
+    console.log({desktop:true,reverseTear:true,keyboard:true,draws:10,ok:true});
+  }finally{await page.close()}
+}
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking','--disable-sync']});
   try{
     const cases=[{width:390,height:844},{width:320,height:568,software:true},{width:812,height:375,reduced:true}];
     for(const c of cases)await exercise(browser,c);
+    await desktop(browser);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,6 +1,6 @@
 // Wrapper coordinates are the SVG's print units. +Y is down, +Z faces the viewer.
 // A shared camera keeps the tear hit region registered with both printed faces.
-export const foilView={width:700,height:854,lens:1100};
+export const foilView={width:552,height:700,lens:1100};
 export const foilHome={yaw:-14,pitch:-6,roll:-5};
 export const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const degrees=Math.PI/180;
@@ -88,7 +88,9 @@ export function foilMesh(){
   // either seal. The tooth, crimp and the tiny paper wrinkles are in object space.
   function shape(progress=0,direction=1,face=1,pull=0,flight=0){
     const length=limit(progress,0,1)*320;
-    const radius=18+length*.27;
+    // Roll the detached foil inward instead of inflating an ever larger
+    // cylinder. Leave clearance between overlapping turns of the crimp.
+    const radius=39,taper=1.32;
     for(const name of ['body','strip']){
       const strip=name==='strip',rows=strip?stripRows:bodyRows;
       const {front,back,left,right,top,bottom}=faces[name];
@@ -99,7 +101,12 @@ export function foilMesh(){
         const cut=42+Math.sin(i*15.63)*.7+(i%2===0?.85:-.85);
         const across=direction>0?u:1-u;
         const free=Math.max(0,length-across*320);
-        const bend=free/radius, arc=radius*Math.sin(bend), rise=radius*(1-Math.cos(bend));
+        // Integrate a unit tangent with a linearly decreasing bend radius.
+        // free = radius * bend - taper * bend² / 2, in print units.
+        const bend=2*free/(radius+Math.sqrt(radius*radius-2*taper*free));
+        const localRadius=radius-taper*bend;
+        const sn=Math.sin(bend),cs=Math.cos(bend);
+        const arc=localRadius*sn+taper*(1-cs),rise=radius-localRadius*cs-taper*sn;
         const lift=blendStep(free/30);
         for(let j=0;j<rows.length;j++){
           const r=rows[j];
@@ -120,9 +127,9 @@ export function foilMesh(){
             if(free>0&&strip){
               // An inextensible rolled strip. Arc length, not a clock, is the
               // distance from this vertex to the moving rupture front.
-              xx+=direction*(free-arc+face*zz*Math.sin(bend));
-              yy+=rise*(-.13+pull*.11)-lift*5;
-              zz=face*rise+zz*Math.cos(bend);
+              xx+=direction*(free-arc+face*zz*sn);
+              yy+=rise*(-.08+pull*.075)-lift*4;
+              zz=face*rise+zz*cs;
             }else if(free>0){
               const gap=lift*(1-blendStep((y-42)/38));
               yy+=gap*(5+3*progress);

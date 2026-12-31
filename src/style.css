@@ -335,7 +335,7 @@ form input[type=text],#entry input[type=password],#entry select{display:block;bo
  .at-home .top{max-width:840px;padding:4px 18px}
  .home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.6fr);max-width:800px;min-height:0;height:100%;margin:auto}
  .arena{grid-column:1;grid-row:1/3;height:100%;min-width:0}
- #packet{height:min(71%,calc(100vh - 156px));height:min(71%,calc(100dvh - 156px))}
+ #packet{height:min(68%,calc(100vh - 156px));height:min(68%,calc(100dvh - 156px))}
  .progress{align-self:end;justify-content:center}
  .controls{align-self:start;margin:auto;margin-top:0;padding:20px 0 0}
  .galaxy{width:85%;height:70%}

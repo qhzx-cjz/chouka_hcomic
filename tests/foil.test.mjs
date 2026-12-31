@@ -77,7 +77,7 @@ test('the curled strip fits inside the viewport at the limits of a full rotation
   let maxX=0,maxY=0;
   for(const progress of [.5,.9,1])for(const direction of [-1,1])for(const face of [-1,1]){
     m.shape(progress,direction,face,-1);
-    for(let yaw=0;yaw<360;yaw+=10)for(const pitch of [-29,0,29])for(const roll of [-8,8]){
+    for(let yaw=0;yaw<360;yaw+=10)for(const pitch of [-29,0,20,29])for(const roll of [-8,8]){
       const matrix=foilRotation({yaw,pitch,roll});
       for(const g of [m.faces.strip.front,m.faces.strip.back]){
         for(let i=0;i<g.nx;i++){
@@ -90,6 +90,9 @@ test('the curled strip fits inside the viewport at the limits of a full rotation
     }
   }
   assert(maxX<foilView.width/2&&maxY<foilView.height/2);
+  // A tall phone fits 89vw of wrapper height. A short landscape view
+  // reserves 68% of the stage and translates the pack up by 3%.
+  assert(maxX<468*.5/.89&&maxY<468*(.5/.68-.03));
 });
 
 test('seam grab, progress, reversal and resume use the projected touch distance on either side',()=>{
